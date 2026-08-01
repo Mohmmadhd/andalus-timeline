@@ -1231,6 +1231,39 @@
   }
 
   /* ================= التشغيل ============================================= */
+  /* ================= تزحلقُ طبقات منظر الحمراء ==========================
+     زخرفةٌ محضة: تتحرّك القمم والتلال أبطأ من الصفحة بفارقٍ يسير.
+     تُعطَّل كلّيًّا عند تفضيل «تقليل الحركة». */
+  function setupScapeParallax() {
+    if (reduceMotion) return;
+    var scape = $('.hero-scape');
+    var hero = $('#hero');
+    if (!scape || !hero || !window.requestAnimationFrame) return;
+    var layers = $$('[data-par]', scape).map(function (g) {
+      return { el: g, k: parseFloat(g.getAttribute('data-par')) || 0 };
+    });
+    if (!layers.length) return;
+
+    var ticking = false;
+    function apply() {
+      ticking = false;
+      var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+      var h = hero.offsetHeight || 1;
+      if (y > h) return;                       /* خرجت الواجهة من الشاشة */
+      for (var i = 0; i < layers.length; i++) {
+        var d = (y * layers[i].k).toFixed(2);
+        layers[i].el.setAttribute('transform', 'translate(0 ' + d + ')');
+      }
+    }
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(apply);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    apply();
+  }
+
   function warn(msg) {
     var main = document.querySelector('main');
     if (!main) return;
@@ -1241,6 +1274,7 @@
   }
 
   function init() {
+    setupScapeParallax();          /* زخرفةُ الواجهة مستقلّةٌ عن البيانات */
     if (!D || !Array.isArray(D.eras) || !D.eras.length) {
       warn('تعذّر تحميل بيانات المحتوى (js/data.js).');
       return;
