@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دولة الإسلام في الأندلس — خطّ زمنيّ تفاعليّ</title>
+<meta name="description" content="موقع تفاعليّ يروي تاريخ الحكم الإسلاميّ في الأندلس (٧١١–١٦١٤م) نقلًا عن كتاب «دولة الإسلام في الأندلس» لمحمد عبد الله عنان: خطّ زمنيّ، وجدول الحكّام، وخرائط متغيّرة، ومخطّط العلاقات.">
+<meta name="theme-color" content="#0e2a2f">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Noto+Naskh+Arabic:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%230e2a2f'/%3E%3Cg fill='none' stroke='%23c8a24b' stroke-width='2'%3E%3Crect x='8' y='8' width='24' height='24'/%3E%3Cpath d='M20 4 36 20 20 36 4 20Z'/%3E%3C/g%3E%3C/svg%3E">
+<script defer src="js/data.js"></script>
+<script defer src="js/map-data.js"></script>
+<script defer src="js/app.js"></script>
+</head>
+<body>
+
+<!-- ===== رموز SVG مشتركة ===== -->
+<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <symbol id="m-arch" viewBox="0 0 120 84">
+      <path d="M42 84V71.2a36 36 0 1 1 36 0V84" fill="none" stroke="currentColor" stroke-width="3.2"
+            stroke-linecap="round"/>
+      <path d="M42 84V74.5a30.5 30.5 0 1 1 36 0V84" fill="none" stroke="currentColor" stroke-width="1.1"
+            stroke-linecap="round" opacity=".55"/>
+      <circle cx="60" cy="14" r="2.6" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-battle" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.6 19.4 16 8"/><path d="m17.2 6.8 2.6-2.6"/><path d="m15.4 5 3.6 3.6"/>
+        <path d="M19.4 19.4 8 8"/><path d="M6.8 6.8 4.2 4.2"/><path d="M8.6 5 5 8.6"/>
+      </g>
+    </symbol>
+    <symbol id="i-political" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="2.6"/>
+        <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2" stroke-linecap="round"/>
+      </g>
+    </symbol>
+    <symbol id="i-founding" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M6.2 21v-8.4a5.8 5.8 0 1 1 11.6 0V21"/><path d="M3.4 21h17.2"/>
+      </g>
+    </symbol>
+    <symbol id="i-fall" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3.4v10.8"/><path d="m7.6 9.8 4.4 4.4 4.4-4.4"/><path d="M4 20.2h16"/>
+      </g>
+    </symbol>
+    <symbol id="i-culture" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+        <path d="M12 6.4S10 4.2 6.6 4.2 2.6 5.2 2.6 5.2v13.2s1.2-1.2 4-1.2 5.4 2.2 5.4 2.2z"/>
+        <path d="M12 6.4s2-2.2 5.4-2.2 4 1 4 1v13.2s-1.2-1.2-4-1.2-5.4 2.2-5.4 2.2z"/>
+      </g>
+    </symbol>
+    <symbol id="i-star8" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="5" y="5" width="14" height="14"/><path d="M12 2.6 21.4 12 12 21.4 2.6 12Z"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ===== شريط التنقّل ===== -->
+<header class="top-nav" id="topnav">
+  <div class="nav-inner">
+    <a class="brand" href="#hero">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star8"/></svg>
+      <span class="brand-text">دولة الإسلام في الأندلس</span>
+    </a>
+    <nav aria-label="أقسام الصفحة">
+      <ul class="nav-list">
+        <li><a href="#timeline" data-nav="timeline">الخطّ الزمنيّ</a></li>
+        <li><a href="#rulers" data-nav="rulers">الحُكّام</a></li>
+        <li><a href="#map" data-nav="map">الخريطة</a></li>
+        <li><a href="#relations" data-nav="relations">العلاقات</a></li>
+        <li><a href="#sources" data-nav="sources">المصادر</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===================== الواجهة ===================== -->
+  <section id="hero" aria-labelledby="hero-title">
+    <div class="hero-bg" aria-hidden="true">
+      <svg class="hero-pattern" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="starPat" width="72" height="72" patternUnits="userSpaceOnUse">
+            <g fill="none" stroke="#c8a24b" stroke-width="1">
+              <rect x="15" y="15" width="42" height="42"/>
+              <path d="M36 6 66 36 36 66 6 36Z"/>
+              <circle cx="36" cy="36" r="4.5"/>
+            </g>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#starPat)"/>
+      </svg>
+      <div class="hero-glow"></div>
+    </div>
+
+    <div class="hero-inner">
+      <p class="hero-kicker">٧١١ — ١٤٩٢ — ١٦١٤م · ثمانية قرون</p>
+      <h1 id="hero-title">دولةُ الإسلامِ في الأندلس</h1>
+      <p class="hero-sub">
+        من عبور طارق بن زياد إلى تسليم غرناطة ثم مأساة النفي:
+        خطٌّ زمنيٌّ تفاعليٌّ، وجدولُ حُكّام، وخرائطُ متغيّرة، ومخطّطُ علاقات —
+        كلُّها منقولةٌ عن كتاب واحد.
+      </p>
+      <p class="hero-source">
+        المصدر الوحيد: كتاب «دولة الإسلام في الأندلس» لـ<strong>محمد عبد الله عنان</strong>
+        <a class="src-link" href="https://shamela.ws/book/1009" target="_blank" rel="noopener noreferrer">المكتبة الشاملة ↗</a>
+      </p>
+      <div class="hero-pills" id="eraPills" role="group" aria-label="العصور — انتقال سريع"></div>
+      <a class="hero-scroll" href="#timeline" aria-label="انتقل إلى الخطّ الزمنيّ">
+        <span>ابدأ الرحلة</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v14m0 0-6-6m6 6 6-6" fill="none"
+          stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+    <div class="hero-fade" aria-hidden="true"></div>
+  </section>
+
+  <noscript>
+    <p class="noscript-note">هذه الصفحة تفاعليّة وتحتاج إلى تفعيل الجافاسكربت لعرض الخطّ الزمنيّ والخرائط.</p>
+  </noscript>
+
+  <!-- ===================== الخطّ الزمنيّ ===================== -->
+  <section id="timeline" class="sec sec-parchment" aria-labelledby="timeline-title">
+    <div class="wrap">
+      <header class="sec-head">
+        <svg class="arch" viewBox="0 0 120 84" aria-hidden="true"><use href="#m-arch"/></svg>
+        <h2 id="timeline-title">الخطّ الزمنيّ</h2>
+        <p class="sec-sub">من سنة ٧٠٠م إلى ١٦٢٠م. اسحب الشريط أفقيًّا أو استعمل عجلة الفأرة،
+          واضغط أيّ علامة لتقرأ خبرها كما رواه عنان.</p>
+      </header>
+
+      <div class="tl-toolbar">
+        <div class="tl-legend" id="tlLegend" aria-label="مفتاح العصور"></div>
+        <button type="button" class="btn-ghost" id="tlReset">إظهار كلّ الأحداث</button>
+      </div>
+
+      <div class="tl-shell">
+        <div class="tl-viewport" id="tlViewport" tabindex="0" role="region"
+             aria-label="شريط زمنيّ أفقيّ قابل للسحب — استعمل مفتاحي السهمين للتنقّل">
+          <div class="tl-canvas" id="tlCanvas"></div>
+        </div>
+        <div class="tl-edge tl-edge-s" aria-hidden="true"></div>
+        <div class="tl-edge tl-edge-e" aria-hidden="true"></div>
+      </div>
+
+      <div class="tl-list" id="tlList" aria-label="قائمة الأحداث مرتّبة بالعصور"></div>
+
+      <div class="event-card-host" id="eventCardHost" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ===================== الحكّام ===================== -->
+  <section id="rulers" class="sec sec-dark" aria-labelledby="rulers-title">
+    <div class="wrap">
+      <header class="sec-head sec-head-light">
+        <svg class="arch" viewBox="0 0 120 84" aria-hidden="true"><use href="#m-arch"/></svg>
+        <h2 id="rulers-title">سلسلةُ الحُكّام</h2>
+        <p class="sec-sub">مُددُ الحكم مرسومةً على محورٍ زمنيٍّ واحد، مجموعةً بالدول.
+          مرّر المؤشّر على أيّ شريط — أو انتقل إليه بلوحة المفاتيح — لتفصيله.</p>
+      </header>
+      <div class="rl-shell">
+        <div class="rl-scroll" id="rlScroll" role="region" aria-label="مخطّط مُدد الحكم"></div>
+      </div>
+      <div class="rl-tip" id="rlTip" role="status" aria-live="polite" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===================== الخريطة ===================== -->
+  <section id="map" class="sec sec-parchment" aria-labelledby="map-title">
+    <div class="wrap">
+      <header class="sec-head">
+        <svg class="arch" viewBox="0 0 120 84" aria-hidden="true"><use href="#m-arch"/></svg>
+        <h2 id="map-title">الخريطةُ المتغيّرة</h2>
+        <p class="sec-sub">ثماني لحظاتٍ من تاريخ الجزيرة الأندلسيّة: كيف امتدّت رقعةُ الإسلام ثمّ انحسرت.</p>
+      </header>
+
+      <div class="map-eras" id="mapEras" role="tablist" aria-label="حالات الخريطة"></div>
+
+      <div class="map-stage">
+        <div class="map-frame">
+          <div class="map-svg-host" id="mapHost"></div>
+        </div>
+        <aside class="map-side">
+          <div class="map-note" id="mapNote"></div>
+          <div class="map-legend" id="mapLegend"></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== العلاقات ===================== -->
+  <section id="relations" class="sec sec-dark" aria-labelledby="relations-title">
+    <div class="wrap">
+      <header class="sec-head sec-head-light">
+        <svg class="arch" viewBox="0 0 120 84" aria-hidden="true"><use href="#m-arch"/></svg>
+        <h2 id="relations-title">شجرةُ الدُّول وعلاقاتُها</h2>
+        <p class="sec-sub">كيف انتقل السلطان وتشابكت الأيدي: خلافةُ دمشق، وفرارُ الداخل، وطوائفُ الأندلس،
+          والعُدوة المغربيّة، والممالك النصرانيّة. اضغط أيّ عقدة لإبراز صلاتها.</p>
+      </header>
+      <div class="rel-legend" id="relLegend"></div>
+      <div class="rel-shell">
+        <div class="rel-svg-host" id="relHost"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== المصادر ===================== -->
+  <section id="sources" class="sec sec-parchment" aria-labelledby="sources-title">
+    <div class="wrap">
+      <header class="sec-head">
+        <svg class="arch" viewBox="0 0 120 84" aria-hidden="true"><use href="#m-arch"/></svg>
+        <h2 id="sources-title">المصدر</h2>
+        <p class="sec-sub">كتابٌ واحد، لا غير.</p>
+      </header>
+      <div id="sourcesHost"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <svg class="foot-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star8"/></svg>
+    <p>صُنعت هذه الصفحة اعتمادًا كاملًا على كتاب «دولة الإسلام في الأندلس» لمحمد عبد الله عنان،
+      نسخة <a href="https://shamela.ws/book/1009" target="_blank" rel="noopener noreferrer">المكتبة الشاملة</a>.
+      كلُّ بطاقةٍ تحمل رقم صفحتها في الكتاب.</p>
+    <p class="foot-small">صفحةٌ ساكنةٌ بالكامل — HTML وCSS وجافاسكربت خالص، بلا مكتباتٍ خارجيّة.</p>
+  </div>
+</footer>
+
+</body>
+</html>
