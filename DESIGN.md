@@ -13,8 +13,9 @@ of the shifting territory.
 1. **Static, self-contained site** in this folder. No build step, no external JS libraries.
    Plain HTML + CSS + vanilla JS + inline SVG. Google Fonts `<link>` allowed (with robust
    local fallbacks — the site must look fine without them).
-2. **Bilingual AR/EN** with a language toggle. Arabic is first-class (RTL layout, Arabic
-   type scale). All content strings stored as `{ar, en}` pairs in `js/data.js`.
+2. **Arabic only** — the entire site is Arabic, `dir="rtl"` `lang="ar"` throughout. No
+   language toggle, no English UI text. Dates shown in both هجري and ميلادي. Content
+   strings are plain Arabic strings in `js/data.js`.
 3. **Every event/era cites the book**: a citation chip linking to a deep page URL
    `https://shamela.ws/book/1009/{n}` (from `research/citations.json`). No other sources.
 4. **Sections** (single scrolling page, sticky nav):
@@ -49,8 +50,8 @@ of the shifting territory.
   its own hue family (document in CSS custom props).
 - Motifs: subtle 8-point star / arabesque SVG pattern backgrounds, horseshoe-arch section
   headers, thin gold rules. No stock images; everything drawn as SVG/CSS.
-- Type: Arabic — Amiri (Google Fonts) with Noto Naskh fallback; Latin — Cormorant Garamond
-  for display + system sans for UI.
+- Type: Amiri (Google Fonts) for display/headings with Noto Naskh Arabic fallback; a
+  clean Arabic-capable sans stack for UI labels. All numerals and axis labels Arabic.
 - Dark, atmospheric hero; parchment-light content sections; consistent era color legend.
 - Micro-interactions: hover lift on cards, animated map transitions, smooth scrolling,
   era pill states. Everything keyboard-accessible (tab focus, aria labels).
@@ -72,5 +73,5 @@ andalus-timeline/
 ## Review gates (Fable)
 1. Historical data audit (dates, names, citations resolve to plausible pages).
 2. Visual audit via headless-Chromium screenshots (desktop + mobile, multiple states).
-3. Interaction audit: era selection syncs timeline+map, language toggle flips RTL/LTR
-   without layout breakage, event cards open/close.
+3. Interaction audit: era selection syncs timeline+map, RTL layout holds at all
+   viewports, event cards open/close.
