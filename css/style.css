@@ -614,6 +614,58 @@ main > section[id], .sec, #hero { scroll-margin-top: calc(var(--nav-h) + 16px); 
   paint-order: stroke; stroke: rgba(246,239,226,.9); stroke-width: 3px; text-anchor: middle; }
 .mp-anno-line { fill: none; stroke: var(--gold); stroke-width: 2; }
 
+/* ---------- 8ب. الآثار الباقية (الحالة التاسعة) --------------------------- */
+/* الخريطة الحديثة: لونٌ محايدٌ يعمّ الجزيرة، وحدٌّ حديثٌ خفيفٌ بين إسبانيا والبرتغال */
+.lyr-modern { stroke: rgba(12,36,41,.35); stroke-width: 1; stroke-linejoin: round; }
+.lyr-modborder { fill: none; stroke: rgba(28,52,58,.45); stroke-width: 1.6; stroke-dasharray: 7 5;
+  stroke-linecap: round; }
+.mp-label.realm.modern { fill: #2c3f45; letter-spacing: .08em; }
+
+/* في هذه الحالة تخفت طبقةُ المدن العامّة كي تتصدّر علاماتُ الآثار */
+.map-stage.is-monuments .map-cities { opacity: .28; }
+.map-cities { transition: opacity .45s ease; }
+
+.mon-layer { pointer-events: none; }
+.mon-mark { pointer-events: auto; cursor: pointer; }
+.mon-mark .mon-hit { fill: transparent; }
+.mon-mark .mon-ring {
+  fill: none; stroke: var(--c, #c8a24b); stroke-width: 2.2; opacity: .85;
+  transition: r .25s ease, opacity .25s ease, stroke-width .25s ease;
+}
+.mon-mark .mon-disc { fill: #fdf7e8; stroke: rgba(12,36,41,.35); stroke-width: 1; }
+.mon-mark .mon-star { fill: var(--c, #c8a24b); stroke: rgba(255,255,255,.65); stroke-width: .6; }
+.mon-mark:hover .mon-ring, .mon-mark.is-open .mon-ring { opacity: 1; stroke-width: 3.4; }
+.mon-mark.is-open .mon-disc { fill: #fff; }
+.mon-mark:focus { outline: none; }
+.mon-mark:focus-visible .mon-ring { stroke: var(--gold-2, #e0c273); stroke-width: 4; opacity: 1; }
+.mon-mark:focus-visible .mon-hit { stroke: var(--gold-2, #e0c273); stroke-width: 2; stroke-dasharray: 4 3; }
+.mon-tie { stroke: rgba(28,52,58,.55); stroke-width: 1.2; stroke-dasharray: 3 3; fill: none; }
+.mon-anchor { fill: #10262f; stroke: #f6efe2; stroke-width: 1.2; }
+.mon-label {
+  font-size: 13.5px; font-family: var(--f-display); font-weight: 700; fill: #17303a; text-anchor: middle;
+  paint-order: stroke; stroke: rgba(246,239,226,.94); stroke-width: 3.4px; stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* بطاقةُ الأثر — على نسق بطاقة الحدث، داخل عمود الخريطة */
+.map-card-host:empty { display: none; }
+.mon-card { padding: 1.1rem 1.2rem 1rem; }
+.mon-card .ec-title { font-size: clamp(1.08rem, 2.1vw, 1.32rem); }
+.mon-card .ec-body { font-size: .97rem; line-height: 1.9; }
+.mon-card .ec-ic.mon-ic svg { width: 22px; height: 22px; }
+.mon-items { list-style: none; margin: .85rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.mon-items li {
+  border: 1px solid var(--parch-line); border-radius: var(--r-sm);
+  background: rgba(255,255,255,.55); padding: .5rem .7rem;
+  border-inline-start: 3px solid color-mix(in srgb, var(--c) 60%, transparent);
+}
+.mi-name { display: block; font-weight: 700; color: var(--ink); font-size: .95rem; }
+.mi-desc { display: block; font-size: .87rem; color: var(--text-soft); line-height: 1.7; margin-top: .12rem; }
+
+.map-era-btn.is-modern .mb-year { letter-spacing: .04em; }
+.lg-star { width: 15px; height: 15px; flex: none; display: grid; place-items: center; }
+.lg-star svg { width: 15px; height: 15px; }
+
 /* ---------- 9. العلاقات --------------------------------------------------- */
 .rel-legend { display: flex; flex-wrap: wrap; gap: .35rem .95rem; justify-content: center; margin-bottom: 1.2rem; }
 .rel-legend .lg-item { color: var(--text-on-dark-soft); }

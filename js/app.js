@@ -95,7 +95,7 @@
   }
 
   /* ================= الحالة المشتركة ===================================== */
-  var state = { era: null, mapEra: null, openEvent: null, relNode: null };
+  var state = { era: null, mapEra: null, openEvent: null, openMon: null, relNode: null };
 
   /* ================= ١) شارات العصور في الواجهة ========================== */
   function renderPills() {
@@ -465,10 +465,39 @@
   }
 
   /* ================= ٤) الخريطة ========================================== */
-  var MAP_ERAS = Array.isArray(M.eras) ? M.eras : [];
+  /* الآثار الباقية (§٥): تُرسم دفاعيًّا — إن غابت البيانات سقطت الحالة التاسعة
+     وبقي سائر الموقع على حاله. */
+  var MONUMENTS = Array.isArray(D.monuments) ? D.monuments.filter(function (m) {
+    return m && isFinite(+m.x) && isFinite(+m.y);
+  }) : [];
+  var HAS_MON = MONUMENTS.length > 0;
+  var MON_HINTS = (M.monumentHints && typeof M.monumentHints === 'object') ? M.monumentHints : {};
+  var MAP_ERAS = (Array.isArray(M.eras) ? M.eras : []).filter(function (e) {
+    return e && (e.id !== 'monuments' || HAS_MON);
+  });
+
+  /* موضع العلامة (مع إزاحةٍ بصريّةٍ عند التزاحم) وموضع ملصقها */
+  function monGeom(m) {
+    var x = +m.x, y = +m.y;
+    var h = MON_HINTS[Math.round(x) + ',' + Math.round(y)] || {};
+    var mx = x + (h.ox || 0), my = y + (h.oy || 0);
+    return { x: x, y: y, mx: mx, my: my, lx: mx, ly: my + (h.above ? -24 : 27), tie: !!(h.ox || h.oy) };
+  }
 
   function svgText(x, y, cls, str, extra) {
     return '<text class="' + cls + '" x="' + x + '" y="' + y + '"' + (extra || '') + '>' + t(str) + '</text>';
+  }
+  function mapEraColor(e) { return (e && e.color) || eraColor(e && e.era); }
+
+  /* نجمةٌ ثمانيّةٌ لعلامات الآثار (نصف القطر r) */
+  function star8Path(r) {
+    var d = '', k = r * 0.4142;  /* نصف قطرٍ داخليّ يعطي نجمةً ثمانيّةً متوازنة */
+    for (var i = 0; i < 16; i++) {
+      var a = (Math.PI / 8) * i - Math.PI / 2;
+      var rad = (i % 2 === 0) ? r : r * 0.55 + k * 0.35;
+      d += (i ? 'L' : 'M') + (Math.cos(a) * rad).toFixed(2) + ',' + (Math.sin(a) * rad).toFixed(2);
+    }
+    return d + 'Z';
   }
 
   function renderMap() {
@@ -479,9 +508,10 @@
     var bar = $('#mapEras');
     if (bar) {
       bar.innerHTML = MAP_ERAS.map(function (e) {
-        return '<button type="button" class="map-era-btn" data-map-era="' + esc(e.id) +
-          '" aria-pressed="false" style="--c:' + esc(eraColor(e.era)) + '">' +
-          '<span class="mb-year">' + t(e.id) + 'م</span>' +
+        return '<button type="button" class="map-era-btn' + (e.modern ? ' is-modern' : '') +
+          '" data-map-era="' + esc(e.id) + '" aria-pressed="false" style="--c:' +
+          esc(mapEraColor(e)) + '">' +
+          '<span class="mb-year">' + (e.short ? t(e.short) : t(e.id) + 'م') + '</span>' +
           '<span class="mb-name">' + t(e.label) + '</span></button>';
       }).join('');
       bar.addEventListener('click', function (ev) {
@@ -584,6 +614,31 @@
     });
     s.push('</g>');
 
+    /* الآثار الباقية — طبقةٌ مستقلّةٌ تظهر في الحالة التاسعة فقط */
+    if (HAS_MON) {
+      s.push('<g class="lyr-group mon-layer" data-map-era="monuments">');
+      MONUMENTS.forEach(function (m, i) {
+        var g = monGeom(m), c = eraColor(m.era);
+        var nm = m.name || m.city || '';
+        var lbl = m.city || nm;
+        if (g.tie) {
+          s.push('<path class="mon-tie" d="M' + g.x + ',' + g.y + ' L' + g.mx + ',' + g.my + '"/>');
+          s.push('<circle class="mon-anchor" cx="' + g.x + '" cy="' + g.y + '" r="2.6"/>');
+        }
+        s.push('<g class="mon-mark" data-mon="' + i + '" role="button" tabindex="0" ' +
+          'style="--c:' + esc(c) + '" transform="translate(' + g.mx + ',' + g.my + ')" ' +
+          'aria-label="' + t('أثرٌ باقٍ: ' + nm + (m.city && m.city !== nm ? ' — ' + m.city : '')) + '">' +
+          '<title>' + t(nm + (m.city && m.city !== nm ? ' — ' + m.city : '')) + '</title>' +
+          '<circle class="mon-ring" r="13"/>' +
+          '<circle class="mon-disc" r="9.6"/>' +
+          '<path class="mon-star" d="' + star8Path(7.6) + '"/>' +
+          '<circle class="mon-hit" r="19"/>' +
+          '</g>');
+        s.push(svgText(g.lx, g.ly, 'mon-label', lbl));
+      });
+      s.push('</g>');
+    }
+
     /* ملصقات العُدوة والجزائر */
     s.push('<g class="map-extra">');
     (M.northAfricaLabels || []).forEach(function (l) { s.push(svgText(l.x, l.y, 'mp-label nafr', l.t)); });
@@ -593,6 +648,20 @@
     s.push('</svg>');
     host.innerHTML = s.join('');
 
+    if (HAS_MON) {
+      host.addEventListener('click', function (ev) {
+        var g = ev.target.closest ? ev.target.closest('.mon-mark') : null;
+        if (g) openMonument(parseInt(g.getAttribute('data-mon'), 10));
+      });
+      host.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter' && ev.key !== ' ' && ev.key !== 'Spacebar') return;
+        var g = ev.target.closest ? ev.target.closest('.mon-mark') : null;
+        if (!g) return;
+        ev.preventDefault();
+        openMonument(parseInt(g.getAttribute('data-mon'), 10));
+      });
+    }
+
     setMapEra(MAP_ERAS[0].id);
   }
 
@@ -600,7 +669,9 @@
     var e = null;
     for (var i = 0; i < MAP_ERAS.length; i++) if (MAP_ERAS[i].id === id) { e = MAP_ERAS[i]; break; }
     if (!e) return;
+    var wasMon = state.mapEra === 'monuments';
     state.mapEra = id;
+    if (wasMon && id !== 'monuments') closeMonument();
 
     $$('#mapHost .lyr-group').forEach(function (g) {
       g.classList.toggle('is-on', g.getAttribute('data-map-era') === id);
@@ -608,8 +679,10 @@
     $$('#mapEras .map-era-btn').forEach(function (b) {
       b.setAttribute('aria-pressed', b.getAttribute('data-map-era') === id ? 'true' : 'false');
     });
+    var stage = $('.map-stage');
+    if (stage) stage.classList.toggle('is-monuments', !!e.modern);
 
-    var c = eraColor(e.era);
+    var c = mapEraColor(e);
     var note = $('#mapNote');
     if (note) {
       note.style.setProperty('--c', c);
@@ -618,21 +691,94 @@
     }
     var lg = $('#mapLegend');
     if (lg) {
-      var items = [
-        { c: c, n: 'أرض الإسلام — ' + eraName(e.era) },
-        { c: '#9aa8b4', n: 'الممالك النصرانية' }
-      ];
-      if (e.id === '1080') items.push({ c: '#4f7db0', n: 'ممالك الطوائف (كلٌّ بلونٍ مستقلّ)' });
-      if (e.id === '711') items.push({ c: '#cfc6ae', n: 'مملكة القوط الغربيّين' });
-      if (e.id === '1492') items.push({ c: '#a4243b', n: 'غرناطة الساقطة (تظليل انتقاليّ)' });
-      items.push({ c: '#a4243b', n: 'موقعة', round: true });
-      items.push({ c: '#10262f', n: 'مدينة', round: true });
+      var items;
+      if (e.modern) {
+        /* في الحالة الحديثة: مفتاحٌ بالعصور التي تنتمي إليها الآثار الباقية */
+        var seen = {}, ord = [];
+        MONUMENTS.forEach(function (m) {
+          if (m.era && !seen[m.era]) { seen[m.era] = 1; ord.push(m.era); }
+        });
+        items = [{ c: '#c7c0b0', n: 'شبه الجزيرة اليوم (إسبانيا والبرتغال)' }];
+        ord.forEach(function (k) { items.push({ c: eraColor(k), n: 'أثرٌ من ' + eraName(k), star: true }); });
+      } else {
+        items = [
+          { c: c, n: 'أرض الإسلام — ' + eraName(e.era) },
+          { c: '#9aa8b4', n: 'الممالك النصرانية' }
+        ];
+        if (e.id === '1080') items.push({ c: '#4f7db0', n: 'ممالك الطوائف (كلٌّ بلونٍ مستقلّ)' });
+        if (e.id === '711') items.push({ c: '#cfc6ae', n: 'مملكة القوط الغربيّين' });
+        if (e.id === '1492') items.push({ c: '#a4243b', n: 'غرناطة الساقطة (تظليل انتقاليّ)' });
+        items.push({ c: '#a4243b', n: 'موقعة', round: true });
+        items.push({ c: '#10262f', n: 'مدينة', round: true });
+      }
       lg.innerHTML = '<h4>مفتاح الخريطة</h4>' + items.map(function (i) {
+        if (i.star) {
+          return '<span class="lg-item"><span class="lg-star" style="color:' + esc(i.c) + '">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star8"/></svg></span>' +
+            t(i.n) + '</span>';
+        }
         return '<span class="lg-item"><span class="lg-swatch" style="background:' + esc(i.c) +
           (i.round ? ';border-radius:50%' : '') + '"></span>' + t(i.n) + '</span>';
       }).join('');
     }
     if (!silent) { /* لا شيء إضافيّ — التبديل بصريّ فقط */ }
+  }
+
+  /* ---------- بطاقة الأثر الباقي (§٥) ------------------------------------- */
+  function openMonument(k) {
+    var m = MONUMENTS[k];
+    var host = $('#monCardHost');
+    if (!m || !host) return;
+    if (state.openMon === k) { closeMonument(); return; }
+    state.openMon = k;
+    var c = eraColor(m.era);
+    var items = Array.isArray(m.items) ? m.items.filter(function (it) { return it && it.name; }) : [];
+
+    host.innerHTML =
+      '<article class="event-card mon-card" role="region" aria-label="تفصيل الأثر الباقي" ' +
+        'style="--c:' + esc(c) + '">' +
+        '<div class="ec-top">' +
+          '<span class="ec-ic mon-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+            '<use href="#i-star8"/></svg></span>' +
+          '<div class="ec-head">' +
+            '<h3 class="ec-title">' + t(m.name || m.city || '') + '</h3>' +
+            '<div class="ec-meta">' +
+              (m.city ? '<span class="ec-date">' + t(m.city) + '</span>' : '') +
+              (m.dynasty ? '<span>' + t(m.dynasty) + '</span>' : '') +
+              (m.era ? '<span class="ec-era">' + t(eraName(m.era)) + '</span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="ec-close" aria-label="إغلاق البطاقة">✕</button>' +
+        '</div>' +
+        '<div class="ec-body">' + t(m.desc || '') + '</div>' +
+        (items.length ? '<ul class="mon-items">' + items.map(function (it) {
+          return '<li><span class="mi-name">' + t(it.name) + '</span>' +
+            (it.desc ? '<span class="mi-desc">' + t(it.desc) + '</span>' : '') + '</li>';
+        }).join('') + '</ul>' : '') +
+        '<div class="ec-foot">' + citeChip(m.cite) +
+          '<span class="ec-hint">اضغط Esc للإغلاق</span></div>' +
+      '</article>';
+
+    $$('#mapHost .mon-mark').forEach(function (g) {
+      g.classList.toggle('is-open', g.getAttribute('data-mon') === String(k));
+    });
+    var btn = $('.ec-close', host);
+    if (btn) btn.addEventListener('click', function () { closeMonument(true); });
+    var card = $('.mon-card', host);
+    if (card && card.scrollIntoView) {
+      card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+    }
+  }
+  function closeMonument(refocus) {
+    var host = $('#monCardHost');
+    var k = state.openMon;
+    if (host) host.innerHTML = '';
+    state.openMon = null;
+    $$('#mapHost .mon-mark.is-open').forEach(function (g) { g.classList.remove('is-open'); });
+    if (refocus && k != null) {
+      var g = $('#mapHost .mon-mark[data-mon="' + k + '"]');
+      if (g && g.focus) g.focus();
+    }
   }
 
   /* ================= ٥) مخطّط العلاقات =================================== */
@@ -1023,7 +1169,8 @@
     });
 
     highlightRulers(id);
-    if (id && ERA_TO_MAP[id]) setMapEra(ERA_TO_MAP[id]);
+    /* مزامنة الخريطة — إلا في حالة «الآثار الباقية»: لا نُخرج القارئ منها تلقائيًّا (§٥) */
+    if (id && ERA_TO_MAP[id] && state.mapEra !== 'monuments') setMapEra(ERA_TO_MAP[id]);
 
     /* توسيط العصر داخل الشريط الأفقيّ */
     var e = ERA_BY_ID[id];
@@ -1063,6 +1210,7 @@
   function setupKeys() {
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
+      if (state.openMon != null) { closeMonument(true); return; }
       if (state.openEvent != null) { closeEvent(); return; }
       if (state.relNode) {
         var svg = $('.rel-svg');
