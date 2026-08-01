@@ -116,7 +116,8 @@
   }
 
   /* ================= ٢) الخطّ الزمنيّ ==================================== */
-  var TL_MIN = 700, TL_MAX = 1620, TL_PPY = 3.4, TL_PAD = 30;
+  /* TL_PAD أوسعُ من شريطَي التلاشي على الحافّتين (٣٠px) كي لا يُحجب أوّلُ عصرٍ وآخرُه */
+  var TL_MIN = 700, TL_MAX = 1620, TL_PPY = 3.4, TL_PAD = 58;
   var TL_W = (TL_MAX - TL_MIN) * TL_PPY + TL_PAD * 2;
   var TL_LANES = 6, TL_LANE_TOP = 84, TL_LANE_H = 47, TL_MARK = 34, TL_AXIS_H = 56;
   function tlLeft(year) { return TL_PAD + (TL_MAX - clamp(year, TL_MIN, TL_MAX)) * TL_PPY; }
@@ -136,12 +137,24 @@
     ERAS.forEach(function (e) {
       var s = clamp(e.start, TL_MIN, TL_MAX), en = clamp(e.end, TL_MIN, TL_MAX);
       var w = Math.max(30, (en - s) * TL_PPY);
-      html.push('<button type="button" class="tl-era" data-era="' + esc(e.id) +
-        '" style="--c:' + esc(e.color || eraColor(e.id)) + ';left:' + tlLeft(en).toFixed(1) +
-        'px;width:' + w.toFixed(1) + 'px" aria-pressed="false" title="' + t(e.summary || e.name) + '">' +
-        '<span class="te-name">' + t(e.name) + '</span>' +
-        '<span class="te-years">' + t(e.start) + '–' + t(e.end) + 'م' +
-        (e.range_h ? ' · ' + t(e.range_h) : '') + '</span></button>');
+
+      /* اسمُ العصر يُقاس على عرض شريطه: يُلَفُّ ويُصغَّر حتى يسع كاملًا بلا بَتْر */
+      var inner = Math.max(24, w - 12);
+      var fit = fitBlock(e.name, inner, 38, 15.2, 8.5);
+      var ysz = clamp(fit.size * 0.78, 8, 11.6);
+      var years = ar(e.start) + '–' + ar(e.end) + 'م' + (e.range_h ? ' · ' + ar(e.range_h) : '');
+      if (textW(years, ysz) > inner) years = ar(e.start) + '–' + ar(e.end) + 'م';
+      var tight = textW(years, ysz) > inner || fit.lines.length * fit.lh + ysz * 1.25 > 54;
+
+      html.push('<button type="button" class="tl-era' + (tight ? ' is-tight' : '') + '" data-era="' +
+        esc(e.id) + '" style="--c:' + esc(e.color || eraColor(e.id)) + ';left:' + tlLeft(en).toFixed(1) +
+        'px;width:' + w.toFixed(1) + 'px" aria-pressed="false" title="' +
+        t(e.name + ' — ' + ar(e.start) + '–' + ar(e.end) + 'م' +
+          (e.summary ? ' — ' + e.summary : '')) + '">' +
+        '<span class="te-name" style="font-size:' + fit.size.toFixed(1) + 'px">' +
+        fit.lines.map(function (ln) { return t(ln); }).join('<br>') + '</span>' +
+        '<span class="te-years" style="font-size:' + ysz.toFixed(1) + 'px">' + esc(years) +
+        '</span></button>');
     });
 
     /* العلامات — توزيعٌ على مسارات لتفادي التراكب، ثم ارتفاعٌ يتكيّف مع المستعمَل */
@@ -660,32 +673,88 @@
     return { x: cx + dx * k + dx / len * (gap || 0), y: cy + dy * k + dy / len * (gap || 0) };
   }
 
+  /* تخطيط العقد: البيانات تعطي مواضع إرشاديّة، وهذه الدالّة توسّع البطاقات
+     ما أمكن ثمّ تُزحزح صفوفَ العقد المتلاصقة رأسيًّا كي يسع كلُّ اسمٍ كاملًا
+     بلا بَتْرٍ ولا تراكب. */
+  function layoutRelations(src) {
+    var DES_W = 176, H = 58, GAP_X = 14;
+    var nodes = src.map(function (n) {
+      return {
+        id: n.id, label: n.label || '', sub: n.sub || '', era: n.era,
+        track: n.track || 'muslim', x: +n.x || 0, y: +n.y || 0
+      };
+    });
+
+    /* ١) صفوفٌ متزاحمة → تُوزَّع على صفّين متعاقبين (زيغزاغ) */
+    var rows = {}, stagger = H / 2 + 8;
+    nodes.forEach(function (n) {
+      var k = n.track + '|' + Math.round(n.y / 30);
+      (rows[k] || (rows[k] = [])).push(n);
+    });
+    Object.keys(rows).forEach(function (k) {
+      var row = rows[k].slice().sort(function (a, b) { return a.x - b.x; });
+      if (row.length < 2) return;
+      var min = Infinity;
+      for (var i = 1; i < row.length; i++) min = Math.min(min, row[i].x - row[i - 1].x);
+      if (min >= DES_W + GAP_X) return;
+      var base = row[0].y;
+      row.forEach(function (n, j) { n.y = base + (j % 2 ? stagger : -stagger); });
+    });
+
+    /* ٢) قَولبةٌ داخل اللوحة بإزاحةٍ وتحجيمٍ موحَّدين (لا قَصّ لعقدةٍ بعينها) */
+    function fitAxis(get, set, half, span) {
+      var lo = Infinity, hi = -Infinity;
+      nodes.forEach(function (n) { lo = Math.min(lo, get(n)); hi = Math.max(hi, get(n)); });
+      var room = span - 2 * (half + 6), used = hi - lo;
+      var k = used > room && used > 0 ? room / used : 1;
+      var mid = (lo + hi) / 2, c = span / 2;
+      nodes.forEach(function (n) {
+        set(n, clamp(c + (get(n) - mid) * k, half + 6, span - half - 6));
+      });
+    }
+    fitAxis(function (n) { return n.x; }, function (n, v) { n.x = v; }, DES_W / 2, REL_W);
+    fitAxis(function (n) { return n.y; }, function (n, v) { n.y = v; }, H / 2, REL_H);
+
+    /* ٣) عرض البطاقة = أضيق تباعدٍ أفقيّ بين عقدتين متداخلتين رأسيًّا */
+    var w = DES_W;
+    for (var a = 0; a < nodes.length; a++) {
+      for (var b = a + 1; b < nodes.length; b++) {
+        if (Math.abs(nodes[a].y - nodes[b].y) >= H) continue;
+        var dx = Math.abs(nodes[a].x - nodes[b].x);
+        if (dx > 6) w = Math.min(w, dx - GAP_X);
+      }
+    }
+    NODE_W = clamp(Math.round(w), 96, DES_W);
+    NODE_H = H;
+
+    /* ٤) فضُّ ما بقي من تراكبٍ (إن وُجد) بإزاحةٍ رأسيّةٍ لطيفة */
+    for (var it = 0; it < 40; it++) {
+      var hit = false;
+      for (var i2 = 0; i2 < nodes.length; i2++) {
+        for (var j2 = i2 + 1; j2 < nodes.length; j2++) {
+          var A = nodes[i2], B = nodes[j2];
+          var ox = (NODE_W + 8) - Math.abs(A.x - B.x);
+          var oy = (NODE_H + 8) - Math.abs(A.y - B.y);
+          if (ox <= 0 || oy <= 0) continue;
+          hit = true;
+          var d = oy / 2 + 0.5, sgn = A.y <= B.y ? -1 : 1;
+          A.y = clamp(A.y + sgn * d, NODE_H / 2 + 6, REL_H - NODE_H / 2 - 6);
+          B.y = clamp(B.y - sgn * d, NODE_H / 2 + 6, REL_H - NODE_H / 2 - 6);
+        }
+      }
+      if (!hit) break;
+    }
+    return nodes;
+  }
+
   function renderRelations() {
     var host = $('#relHost');
     var rel = D.relations;
     if (!host || !rel || !Array.isArray(rel.nodes) || !rel.nodes.length) return;
 
-    /* حجم البطاقة يُشتقّ من تباعد العُقد نفسها كي لا تتراكب مهما كان التخطيط */
-    var raw = rel.nodes.map(function (n) { return { x: +n.x || 0, y: +n.y || 0 }; });
-    var hp = Infinity, vp = Infinity;
-    for (var a = 0; a < raw.length; a++) for (var b = a + 1; b < raw.length; b++) {
-      var dx = Math.abs(raw[a].x - raw[b].x), dy = Math.abs(raw[a].y - raw[b].y);
-      if (dy < 40 && dx > 0) hp = Math.min(hp, dx);
-      if (dx < 160 && dy > 0) vp = Math.min(vp, dy);
-    }
-    NODE_W = isFinite(hp) ? clamp(Math.round(hp) - 12, 78, 200) : 178;
-    NODE_H = isFinite(vp) ? clamp(Math.round(vp) - 14, 44, 74) : 56;
-
     var byId = {};
-    var nodes = rel.nodes.map(function (n) {
-      var o = {
-        id: n.id, label: n.label || '', sub: n.sub || '', era: n.era, track: n.track || 'muslim',
-        x: clamp(+n.x || 0, NODE_W / 2 + 4, REL_W - NODE_W / 2 - 4),
-        y: clamp(+n.y || 0, NODE_H / 2 + 4, REL_H - NODE_H / 2 - 4)
-      };
-      byId[o.id] = o;
-      return o;
-    });
+    var nodes = layoutRelations(rel.nodes);
+    nodes.forEach(function (n) { byId[n.id] = n; });
     var edges = (Array.isArray(rel.edges) ? rel.edges : []).filter(function (e) {
       return e && byId[e.from] && byId[e.to] && e.from !== e.to;
     });
@@ -704,7 +773,7 @@
     var fanTot = {}, fanSeen = {};
     edges.forEach(function (e) { fanTot[e.to] = (fanTot[e.to] || 0) + 1; });
 
-    var lbls = [];
+    var lbls = [], pend = [];
     s.push('<g class="rel-edges">');
     edges.forEach(function (e, i) {
       var a = byId[e.from], b = byId[e.to];
@@ -727,23 +796,67 @@
         '<title>' + t((e.label ? e.label + ' — ' : '') + st.n) + '</title></path>');
 
       if (e.label) {
-        /* الملصق قرب طرف المُرسِل: العُقد متباعدةٌ هناك، فلا تتكدّس المراوح الواردة */
-        var tp = clamp(62 / len, 0.16, 0.5);
-        var u = 1 - tp;
-        var lx = u * u * p1.x + 2 * u * tp * cx + tp * tp * p2.x;
-        var ly = u * u * p1.y + 2 * u * tp * cy + tp * tp * p2.y;
-        ly += factor * 19;   /* تدريجٌ رأسيّ خفيف يفرّق ما تبقّى */
-        var lines = wrapText(e.label, 92, 10);
+        var lines = wrapText(e.label, 96, 10);
         if (lines.length > 2) lines = [lines[0], lines[1] + '…'];
-        /* ملصقات «الخلافة والوراثة» مكتومةٌ افتراضيًّا (السهم يغني عنها) وتظهر عند التركيز */
-        var soft = (e.kind === 'succession');
-        lbls.push('<text class="rel-edge-lbl' + (soft ? ' is-soft' : '') + '" data-from="' +
-          esc(e.from) + '" data-to="' + esc(e.to) + '" x="' + lx.toFixed(1) + '" y="' +
-          (ly - (lines.length - 1) * 5.5).toFixed(1) + '">' +
-          lines.map(function (ln, j) {
-            return '<tspan x="' + lx.toFixed(1) + '" dy="' + (j ? 11 : 0) + '">' + t(ln) + '</tspan>';
-          }).join('') + '</text>');
+        var lw = 0;
+        for (var q = 0; q < lines.length; q++) lw = Math.max(lw, textW(lines[q], 10));
+        pend.push({
+          e: e, lines: lines, w: lw + 6, h: lines.length * 11 + 4,
+          p1: p1, p2: p2, cx: cx, cy: cy,
+          soft: (e.kind === 'succession')
+        });
       }
+    });
+
+    /* مواضعُ الملصقات: نجرّب نقاطًا على المنحنى بإزاحاتٍ عموديّة، ونختار أوّل
+       موضعٍ لا يقع على بطاقةٍ ولا على ملصقٍ سابق (وإلّا فأقلّها تداخلًا). */
+    var occupied = nodes.map(function (n) {
+      return { x: n.x - NODE_W / 2 - 2, y: n.y - NODE_H / 2 - 2, w: NODE_W + 4, h: NODE_H + 4 };
+    });
+    function overlapArea(a, b) {
+      var ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+      var oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+      return ox > 0 && oy > 0 ? ox * oy : 0;
+    }
+    var TS = [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82];
+    var OFF = [0, -17, 17, -32, 32, -48, 48, -64, 64];
+    /* الأقصر أوّلًا: الوصلات الطويلة تجد متّسعًا أسهل فيما بعد */
+    pend.sort(function (a, b) {
+      var la = Math.abs(a.p2.x - a.p1.x) + Math.abs(a.p2.y - a.p1.y);
+      var lb = Math.abs(b.p2.x - b.p1.x) + Math.abs(b.p2.y - b.p1.y);
+      return la - lb;
+    });
+    pend.forEach(function (L) {
+      var nx = L.p2.y - L.p1.y, ny = L.p1.x - L.p2.x;      /* عموديّ على الوتر */
+      var nl = Math.sqrt(nx * nx + ny * ny) || 1;
+      nx /= nl; ny /= nl;
+      var best = null;
+      for (var ti = 0; ti < TS.length && (!best || best.cost > 0); ti++) {
+        var tp = TS[ti], u = 1 - tp;
+        var bx = u * u * L.p1.x + 2 * u * tp * L.cx + tp * tp * L.p2.x;
+        var by = u * u * L.p1.y + 2 * u * tp * L.cy + tp * tp * L.p2.y;
+        for (var oi = 0; oi < OFF.length; oi++) {
+          var px = bx + nx * OFF[oi], py = by + ny * OFF[oi];
+          var box = { x: px - L.w / 2, y: py - L.h / 2, w: L.w, h: L.h };
+          if (box.x < 2 || box.y < 2 || box.x + box.w > REL_W - 2 || box.y + box.h > REL_H - 2) continue;
+          var cost = 0;
+          for (var oj = 0; oj < occupied.length; oj++) {
+            cost += overlapArea(box, occupied[oj]) * (occupied[oj].lbl ? 2.2 : 1.6);
+          }
+          cost += Math.abs(OFF[oi]) * 0.28 + Math.abs(tp - 0.5) * 34;
+          if (!best || cost < best.cost) best = { x: px, y: py, box: box, cost: cost };
+          if (cost < 12) break;
+        }
+      }
+      if (!best) best = { x: L.cx, y: L.cy, box: { x: L.cx - L.w / 2, y: L.cy - L.h / 2, w: L.w, h: L.h } };
+      occupied.push({ x: best.box.x - 3, y: best.box.y - 3, w: best.box.w + 6, h: best.box.h + 6, lbl: 1 });
+      var top = best.y - (L.lines.length - 1) * 5.5;
+      lbls.push('<text class="rel-edge-lbl' + (L.soft ? ' is-soft' : '') + '" data-from="' +
+        esc(L.e.from) + '" data-to="' + esc(L.e.to) + '" x="' + best.x.toFixed(1) + '" y="' +
+        top.toFixed(1) + '">' +
+        L.lines.map(function (ln, j) {
+          return '<tspan x="' + best.x.toFixed(1) + '" dy="' + (j ? 11 : 0) + '">' + t(ln) + '</tspan>';
+        }).join('') + '</text>');
     });
     s.push('</g><g class="rel-edge-labels">' + lbls.join('') + '</g>');
 
@@ -755,8 +868,8 @@
       var accent = n.era ? eraColor(n.era) : c;
       var x = n.x - NODE_W / 2, y = n.y - NODE_H / 2;
 
-      var sub = n.sub ? fitBlock(n.sub, innerW, 24, 10.5, 7.5) : null;
-      if (sub && sub.lines.length > 2) sub.lines = sub.lines.slice(0, 2);
+      var sub = n.sub ? fitBlock(n.sub, innerW, 26, 10.8, 7.5) : null;
+      if (sub && sub.lines.length > 2) { sub.lines = sub.lines.slice(0, 2); sub.lines[1] += '…'; }
       var subH = sub ? sub.lines.length * sub.lh : 0;
       var lab = fitBlock(n.label, innerW, Math.max(14, innerH - subH - 2), 15.5, 8);
 
