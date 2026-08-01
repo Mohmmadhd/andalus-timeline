@@ -280,7 +280,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .tl-viewport::-webkit-scrollbar-track { background: rgba(0,0,0,.05); border-radius: 999px; }
 .tl-viewport::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 999px; }
 .tl-viewport.is-dragging { cursor: grabbing; }
-.tl-canvas { direction: rtl; position: relative; height: 428px; }
+.tl-canvas { direction: rtl; position: relative; height: 428px; min-height: 240px; }
 
 /* حوافُّ تلاشٍ — إحداثيّاتٌ فيزيائيّة (الصفحة كلّها RTL) */
 .tl-edge { position: absolute; top: 1px; bottom: 12px; width: 44px; pointer-events: none; }
@@ -337,7 +337,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .tl-canvas.is-filtered .tl-stem.is-dim { opacity: .07; }
 
 /* المحور */
-.tl-axis { position: absolute; inset-inline: 0; bottom: 0; height: 56px; }
+.tl-axis { position: absolute; inset-inline: 0; height: 56px; }
 .tl-axis-line {
   position: absolute; inset-inline: 0; top: 0; height: 2px;
   background: linear-gradient(90deg, transparent, var(--gold) 4%, var(--gold) 96%, transparent);
@@ -472,11 +472,9 @@ ul { margin: 0; padding: 0; list-style: none; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   box-shadow: 1px 0 0 rgba(200,162,75,.14) inset;
 }
-.rl-track {
-  position: relative; flex: 1 1 auto;
-  background-image: repeating-linear-gradient(to left,
-    rgba(200,162,75,.16) 0 1px, transparent 1px var(--grid-step, 145px));
-}
+.rl-track { position: relative; flex: 1 1 auto; }
+.rl-grid { position: absolute; top: 36px; bottom: 0; width: 1px;
+  background: rgba(200,162,75,.13); pointer-events: none; }
 .rl-bar {
   position: absolute; top: 5px; height: 20px; min-width: 6px;
   border: 0; padding: 0; cursor: pointer; border-radius: 5px;
@@ -522,13 +520,19 @@ ul { margin: 0; padding: 0; list-style: none; }
 .map-era-btn[aria-pressed="true"] .mb-name { color: #fff; }
 
 .map-stage { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 1.5rem; align-items: start; }
+.map-stage > * { min-width: 0; }
 .map-frame {
-  border-radius: var(--r-lg); padding: 10px;
+  min-width: 0; border-radius: var(--r-lg); padding: 10px;
   background: linear-gradient(140deg, #1a4a4f, #0c2429 60%);
   box-shadow: var(--shadow-md), 0 0 0 1px rgba(200,162,75,.45), 0 0 0 8px rgba(200,162,75,.07);
 }
-.map-svg-host { border-radius: 12px; overflow: hidden; background: #0a1f24; }
+.map-svg-host { border-radius: 12px; overflow: hidden; background: #0a1f24;
+  scrollbar-width: thin; scrollbar-color: var(--gold) transparent; }
 .map-svg-host svg { display: block; width: 100%; height: auto; }
+.map-svg-host::-webkit-scrollbar { height: 8px; }
+.map-svg-host::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 999px; }
+.map-hint { display: none; margin: .45rem 0 .05rem; text-align: center;
+  font-size: .78rem; color: var(--text-on-dark-soft); }
 
 .map-side { position: sticky; top: calc(var(--nav-h) + 14px); display: grid; gap: 1rem; }
 .map-note {
@@ -554,9 +558,10 @@ ul { margin: 0; padding: 0; list-style: none; }
 .lyr-taifa { stroke: rgba(255,255,255,.5); stroke-width: 1.1; }
 .lyr-muslim { stroke: rgba(12,36,41,.6); stroke-width: 1.2; }
 .lyr-hatch { stroke: #a4243b; stroke-width: 1.6; stroke-dasharray: 6 4; }
-.map-coast { fill: none; stroke: rgba(10,31,36,.55); stroke-width: 1.6; }
-.map-nafr { fill: #cdbfa4; stroke: rgba(10,31,36,.4); stroke-width: 1; }
-.map-isl { fill: #e3d7bd; stroke: rgba(10,31,36,.45); stroke-width: 1; }
+.map-coast { fill: none; stroke: rgba(8,26,30,.72); stroke-width: 2; stroke-linejoin: round; }
+.map-outland { fill: #c2bda9; stroke: rgba(8,26,30,.4); stroke-width: 1; }
+.map-nafr { fill: #c6b79c; stroke: rgba(8,26,30,.42); stroke-width: 1; }
+.map-isl { fill: #ddd0b5; stroke: rgba(8,26,30,.45); stroke-width: 1; }
 
 .mp-label {
   font-family: var(--f-display); font-weight: 700; fill: #17303a;
@@ -566,7 +571,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 .mp-label.realm { font-size: 19px; }
 .mp-label.realm.lg { font-size: 26px; letter-spacing: .04em; }
 .mp-label.realm.sm { font-size: 15px; }
-.mp-label.taifa { font-size: 14px; fill: #10262f; stroke-width: 3px; font-family: var(--f-ui); font-weight: 600; }
+.mp-label.taifa { font-size: 13.5px; fill: #14313f; stroke-width: 3px; letter-spacing: .06em;
+  font-family: var(--f-display); font-weight: 700; }
 .mp-label.nafr { font-size: 13px; fill: #3a3020; stroke: rgba(247,241,227,.75); stroke-width: 2.5px;
   font-family: var(--f-ui); }
 .mp-label.isl { font-size: 12px; fill: #24424a; font-family: var(--f-ui); stroke-width: 2.5px; }
@@ -575,7 +581,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 .mp-city-dot { fill: #10262f; stroke: #f6efe2; stroke-width: 1.6; }
 .mp-city-label {
-  font-size: 13.5px; font-family: var(--f-ui); fill: #10262f; text-anchor: middle;
+  font-size: 12.5px; font-family: var(--f-ui); fill: #16323b; text-anchor: middle;
   paint-order: stroke; stroke: rgba(246,239,226,.92); stroke-width: 3.2px; stroke-linejoin: round;
   pointer-events: none;
 }
@@ -600,7 +606,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   background: rgba(255,255,255,.03); padding: .5rem;
   scrollbar-width: thin; scrollbar-color: var(--gold) transparent;
 }
-.rel-svg-host { min-width: 760px; }
+.rel-svg-host { min-width: 980px; }
 .rel-svg-host svg { display: block; width: 100%; height: auto; }
 
 .rel-node { cursor: pointer; }
@@ -615,11 +621,14 @@ ul { margin: 0; padding: 0; list-style: none; }
 .rel-node:hover .rn-box { fill: #fffaf0; stroke-width: 2.6; }
 .rel-node.is-active .rn-box { fill: #fff8e6; stroke-width: 3; }
 .rel-edge { fill: none; stroke-width: 2; transition: opacity .25s, stroke-width .2s; }
-.rel-edge-lbl { font-size: 11.5px; font-family: var(--f-ui); fill: #cfe0dd; text-anchor: middle;
-  paint-order: stroke; stroke: #0d272ccc; stroke-width: 3.5px; pointer-events: none; }
+.rel-edge-lbl { font-size: 10px; font-family: var(--f-ui); fill: #d6e5e1; text-anchor: middle;
+  paint-order: stroke; stroke: #0d272ce6; stroke-width: 4px; pointer-events: none; }
+.rel-edge-lbl { transition: opacity .25s; }
+.rel-edge-lbl.is-soft { opacity: 0; }
 .rel-svg.has-focus .rel-node:not(.is-active) { opacity: .38; }
-.rel-svg.has-focus .rel-edge:not(.is-lit) { opacity: .12; }
-.rel-svg.has-focus .rel-edge-lbl:not(.is-lit) { opacity: .1; }
+.rel-svg.has-focus .rel-edge:not(.is-lit) { opacity: .1; }
+.rel-svg.has-focus .rel-edge-lbl:not(.is-lit) { opacity: .07; }
+.rel-svg.has-focus .rel-edge-lbl.is-lit { opacity: 1; }
 .rel-svg.has-focus .rel-edge.is-lit { stroke-width: 3.2; }
 .rel-track-legend { fill: #eadfc9; }
 
@@ -688,8 +697,14 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 /* ---------- 12. الاستجابة ------------------------------------------------- */
 @media (max-width: 1080px) {
-  .map-stage { grid-template-columns: 1fr; }
+  .map-stage { grid-template-columns: minmax(0, 1fr); }
   .map-side { position: static; }
+}
+/* على الشاشات الضيّقة تُعرض الخريطة بمقاسٍ مقروء داخل إطارٍ يُسحب أفقيًّا */
+@media (max-width: 900px) {
+  .map-svg-host { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .map-svg-host svg { min-width: 900px; }
+  .map-hint { display: block; }
 }
 @media (max-width: 860px) {
   .book-card { grid-template-columns: 1fr; }

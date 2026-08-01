@@ -116,10 +116,10 @@
   }
 
   /* ================= ٢) الخطّ الزمنيّ ==================================== */
-  var TL_MIN = 700, TL_MAX = 1620, TL_PPY = 3.4;
-  var TL_W = (TL_MAX - TL_MIN) * TL_PPY;
-  var TL_LANES = 6, TL_LANE_TOP = 84, TL_LANE_H = 47, TL_AXIS_TOP = 372;
-  function tlLeft(year) { return (TL_MAX - clamp(year, TL_MIN, TL_MAX)) * TL_PPY; }
+  var TL_MIN = 700, TL_MAX = 1620, TL_PPY = 3.4, TL_PAD = 30;
+  var TL_W = (TL_MAX - TL_MIN) * TL_PPY + TL_PAD * 2;
+  var TL_LANES = 6, TL_LANE_TOP = 84, TL_LANE_H = 47, TL_MARK = 34, TL_AXIS_H = 56;
+  function tlLeft(year) { return TL_PAD + (TL_MAX - clamp(year, TL_MIN, TL_MAX)) * TL_PPY; }
 
   var EVENTS = (Array.isArray(D.events) ? D.events.slice() : [])
     .filter(function (e) { return e && isFinite(e.year); })
@@ -144,19 +144,27 @@
         (e.range_h ? ' · ' + t(e.range_h) : '') + '</span></button>');
     });
 
-    /* العلامات — توزيعٌ على مسارات لتفادي التراكب */
-    var laneEnd = [];
+    /* العلامات — توزيعٌ على مسارات لتفادي التراكب، ثم ارتفاعٌ يتكيّف مع المستعمَل */
+    var laneEnd = [], lanes = [];
     for (var i = 0; i < TL_LANES; i++) laneEnd.push(-1e9);
+    var maxLane = 0;
     EVENTS.forEach(function (ev, k) {
       var u = (ev.year - TL_MIN) * TL_PPY;      /* محورٌ تصاعديّ للمقارنة */
-      var lane = 0;
-      for (var j = 0; j < TL_LANES; j++) { if (u - laneEnd[j] >= 42) { lane = j; break; } lane = j; }
+      var lane = TL_LANES - 1;
+      for (var j = 0; j < TL_LANES; j++) { if (u - laneEnd[j] >= 42) { lane = j; break; } }
       laneEnd[lane] = u;
-      var top = TL_LANE_TOP + lane * TL_LANE_H;
+      lanes[k] = lane;
+      if (lane > maxLane) maxLane = lane;
+    });
+    var axisTop = TL_LANE_TOP + (maxLane + 1) * TL_LANE_H + 16;
+    canvas.style.height = (axisTop + TL_AXIS_H) + 'px';
+
+    EVENTS.forEach(function (ev, k) {
+      var top = TL_LANE_TOP + lanes[k] * TL_LANE_H;
       var left = tlLeft(ev.year);
       var c = eraColor(ev.era);
-      html.push('<span class="tl-stem" style="left:' + left.toFixed(1) + 'px;top:' + (top + 34) +
-        'px;height:' + Math.max(0, TL_AXIS_TOP - top - 34) + 'px;color:' + esc(c) +
+      html.push('<span class="tl-stem" style="left:' + left.toFixed(1) + 'px;top:' + (top + TL_MARK) +
+        'px;height:' + Math.max(0, axisTop - top - TL_MARK) + 'px;color:' + esc(c) +
         '" data-era="' + esc(ev.era) + '" data-k="' + k + '"></span>');
       html.push('<button type="button" class="tl-event" data-k="' + k + '" data-era="' + esc(ev.era) +
         '" data-year="' + t(ev.year) + 'م" style="--c:' + esc(c) + ';left:' + (left - 17).toFixed(1) +
@@ -165,7 +173,7 @@
     });
 
     /* المحور */
-    var axis = ['<div class="tl-axis"><div class="tl-axis-line"></div>'];
+    var axis = ['<div class="tl-axis" style="top:' + axisTop + 'px"><div class="tl-axis-line"></div>'];
     for (var y = TL_MIN; y <= TL_MAX; y += 20) {
       var major = (y % 100 === 0);
       axis.push('<div class="tl-tick' + (major ? ' major' : '') + '" style="left:' +
@@ -326,7 +334,7 @@
   }
 
   /* ================= ٣) الحكّام (مخطّط جانت) ============================= */
-  var RL_MIN = 700, RL_MAX = 1500, RL_PPY = 1.45, RL_LABEL = 172;
+  var RL_MIN = 700, RL_MAX = 1500, RL_PPY = 1.25, RL_LABEL = 200, RL_PAD = 24;
 
   function renderRulers() {
     var host = $('#rlScroll');
@@ -346,18 +354,23 @@
     if (isFinite(hi)) RL_MAX = clamp(Math.ceil(hi / 50) * 50, RL_MIN + 200, 1700);
 
     var span = RL_MAX - RL_MIN;
-    var plotW = span * RL_PPY;
-    function left(year) { return (RL_MAX - clamp(year, RL_MIN, RL_MAX)) * RL_PPY; }
+    var plotW = span * RL_PPY + RL_PAD * 2;
+    function left(year) { return RL_PAD + (RL_MAX - clamp(year, RL_MIN, RL_MAX)) * RL_PPY; }
 
     var out = ['<div class="rl-canvas" style="width:' + (plotW + RL_LABEL) +
-      'px;--label-w:' + RL_LABEL + 'px;--grid-step:' + (100 * RL_PPY) + 'px">'];
+      'px;--label-w:' + RL_LABEL + 'px">'];
+
+    /* خطوط القرون — طبقةٌ واحدةٌ خلف كلّ الصفوف */
+    for (var gy = Math.ceil(RL_MIN / 100) * 100; gy <= RL_MAX; gy += 100) {
+      out.push('<div class="rl-grid" style="left:' + left(gy).toFixed(1) + 'px"></div>');
+    }
 
     /* المحور */
     out.push('<div class="rl-axis-row"><div class="rl-axis-spacer"></div><div class="rl-axis">');
     for (var y = Math.ceil(RL_MIN / 50) * 50; y <= RL_MAX; y += 50) {
       var major = (y % 100 === 0);
       out.push('<div class="rl-tick" style="left:' + left(y).toFixed(1) + 'px;opacity:' +
-        (major ? .35 : .15) + '"></div>');
+        (major ? .6 : .25) + '"></div>');
       if (major) out.push('<div class="rl-tick-label" style="left:' + left(y).toFixed(1) + 'px">' +
         t(y) + 'م</div>');
     }
@@ -484,7 +497,7 @@
     /* البحر واليابسة الأساسيّة */
     s.push('<rect class="map-sea" x="0" y="0" width="1000" height="800"/>');
     s.push('<path class="map-land" d="' + (M.peninsula || '') + '"/>');
-    s.push('<path class="map-land" d="' + (M.septimania || '') + '"/>');
+    s.push('<path class="map-outland" d="' + (M.septimania || '') + '"/>');
     s.push('<path class="map-nafr" d="' + (M.northAfrica || '') + '"/>');
     (M.balearics || []).forEach(function (b) {
       s.push('<ellipse class="map-isl" cx="' + b.cx + '" cy="' + b.cy + '" rx="' + b.rx + '" ry="' + b.ry + '"/>');
@@ -543,7 +556,7 @@
     s.push('<g class="map-cities">');
     (M.cities || []).forEach(function (c) {
       var dy = (c.dy || 0) + 4.5;
-      var w = textW(c.n, 13.5);
+      var w = textW(c.n, 12.5);
       var lx = c.s === 'r' ? c.x + 9 + w / 2 : c.x - 9 - w / 2;
       s.push('<g><circle class="mp-city-dot" cx="' + c.x + '" cy="' + c.y + '" r="4.4"/>' +
         '<title>' + t(c.n) + '</title></g>');
@@ -604,6 +617,29 @@
 
   /* ================= ٥) مخطّط العلاقات =================================== */
   var REL_W = 1000, REL_H = 620, NODE_W = 178, NODE_H = 56;
+
+  /* لفّ نصٍّ عربيٍّ على أسطر داخل عرضٍ معلوم */
+  function wrapText(str, maxW, size) {
+    var words = String(str == null ? '' : str).split(/\s+/).filter(Boolean);
+    var lines = [], cur = '';
+    for (var i = 0; i < words.length; i++) {
+      var trial = cur ? cur + ' ' + words[i] : words[i];
+      if (cur && textW(trial, size) > maxW) { lines.push(cur); cur = words[i]; }
+      else cur = trial;
+    }
+    if (cur) lines.push(cur);
+    return lines.length ? lines : [''];
+  }
+  /* أكبر مقاسٍ يسع النصَّ داخل صندوقٍ (عرض × ارتفاع) */
+  function fitBlock(str, maxW, maxH, hi, lo) {
+    for (var s = hi; s >= lo; s -= 0.5) {
+      var lines = wrapText(str, maxW, s), wide = 0;
+      for (var i = 0; i < lines.length; i++) wide = Math.max(wide, textW(lines[i], s));
+      if (wide <= maxW && lines.length * s * 1.18 <= maxH) return { lines: lines, size: s, lh: s * 1.18 };
+    }
+    var l = wrapText(str, maxW, lo);
+    return { lines: l, size: lo, lh: lo * 1.18 };
+  }
   var TRACK_COLOR = { muslim: '#0f766e', christian: '#4f7db0', maghrib: '#b0532e' };
   var TRACK_NAME = { muslim: 'المسار الأندلسيّ', christian: 'الممالك النصرانيّة', maghrib: 'العُدوة المغربيّة' };
   var KIND_STYLE = {
@@ -629,12 +665,23 @@
     var rel = D.relations;
     if (!host || !rel || !Array.isArray(rel.nodes) || !rel.nodes.length) return;
 
+    /* حجم البطاقة يُشتقّ من تباعد العُقد نفسها كي لا تتراكب مهما كان التخطيط */
+    var raw = rel.nodes.map(function (n) { return { x: +n.x || 0, y: +n.y || 0 }; });
+    var hp = Infinity, vp = Infinity;
+    for (var a = 0; a < raw.length; a++) for (var b = a + 1; b < raw.length; b++) {
+      var dx = Math.abs(raw[a].x - raw[b].x), dy = Math.abs(raw[a].y - raw[b].y);
+      if (dy < 40 && dx > 0) hp = Math.min(hp, dx);
+      if (dx < 160 && dy > 0) vp = Math.min(vp, dy);
+    }
+    NODE_W = isFinite(hp) ? clamp(Math.round(hp) - 12, 78, 200) : 178;
+    NODE_H = isFinite(vp) ? clamp(Math.round(vp) - 14, 44, 74) : 56;
+
     var byId = {};
     var nodes = rel.nodes.map(function (n) {
       var o = {
         id: n.id, label: n.label || '', sub: n.sub || '', era: n.era, track: n.track || 'muslim',
-        x: clamp(+n.x || 0, NODE_W / 2 + 6, REL_W - NODE_W / 2 - 6),
-        y: clamp(+n.y || 0, NODE_H / 2 + 6, REL_H - NODE_H / 2 - 6)
+        x: clamp(+n.x || 0, NODE_W / 2 + 4, REL_W - NODE_W / 2 - 4),
+        y: clamp(+n.y || 0, NODE_H / 2 + 4, REL_H - NODE_H / 2 - 4)
       };
       byId[o.id] = o;
       return o;
@@ -651,16 +698,24 @@
         'orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="' + KIND_STYLE[k].c + '"/></marker>';
     }).join('') + '</defs>');
 
-    /* الوصلات أوّلًا (تحت العقد) */
+    /* الوصلات أوّلًا (تحت العقد).
+       تُروَّح الوصلات الواردة إلى عقدةٍ واحدة بانحناءاتٍ متدرّجة كي لا تتراكب،
+       وتُوزَّع ملصقاتُها على مواضع مختلفة من المنحنى. */
+    var fanTot = {}, fanSeen = {};
+    edges.forEach(function (e) { fanTot[e.to] = (fanTot[e.to] || 0) + 1; });
+
     var lbls = [];
     s.push('<g class="rel-edges">');
     edges.forEach(function (e, i) {
       var a = byId[e.from], b = byId[e.to];
       var st = KIND_STYLE[e.kind] || KIND_STYLE.succession;
+      var tot = fanTot[e.to], k = (fanSeen[e.to] = (fanSeen[e.to] || 0));
+      fanSeen[e.to] = k + 1;
+      var factor = tot > 1 ? (k - (tot - 1) / 2) / ((tot - 1) / 2) : (i % 2 ? 0.5 : -0.5);
       var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
       var dx = b.x - a.x, dy = b.y - a.y;
       var len = Math.sqrt(dx * dx + dy * dy) || 1;
-      var bend = clamp(len * 0.15, 16, 70) * (i % 2 ? -1 : 1);
+      var bend = clamp(len * 0.17, 20, 92) * factor;
       var cx = mx + (-dy / len) * bend, cy = my + (dx / len) * bend;
       var p1 = boxEdge(a.x, a.y, NODE_W / 2, NODE_H / 2, cx, cy, 3);
       var p2 = boxEdge(b.x, b.y, NODE_W / 2, NODE_H / 2, cx, cy, 5);
@@ -670,36 +725,62 @@
         (st.dash ? ' stroke-dasharray="' + st.dash + '"' : '') +
         ' marker-end="url(#arw-' + (KIND_STYLE[e.kind] ? e.kind : 'succession') + ')">' +
         '<title>' + t((e.label ? e.label + ' — ' : '') + st.n) + '</title></path>');
+
       if (e.label) {
-        var lx = 0.25 * p1.x + 0.5 * cx + 0.25 * p2.x;
-        var ly = 0.25 * p1.y + 0.5 * cy + 0.25 * p2.y;
-        lbls.push('<text class="rel-edge-lbl" data-from="' + esc(e.from) + '" data-to="' + esc(e.to) +
-          '" x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '">' + t(e.label) + '</text>');
+        /* الملصق قرب طرف المُرسِل: العُقد متباعدةٌ هناك، فلا تتكدّس المراوح الواردة */
+        var tp = clamp(62 / len, 0.16, 0.5);
+        var u = 1 - tp;
+        var lx = u * u * p1.x + 2 * u * tp * cx + tp * tp * p2.x;
+        var ly = u * u * p1.y + 2 * u * tp * cy + tp * tp * p2.y;
+        ly += factor * 19;   /* تدريجٌ رأسيّ خفيف يفرّق ما تبقّى */
+        var lines = wrapText(e.label, 92, 10);
+        if (lines.length > 2) lines = [lines[0], lines[1] + '…'];
+        /* ملصقات «الخلافة والوراثة» مكتومةٌ افتراضيًّا (السهم يغني عنها) وتظهر عند التركيز */
+        var soft = (e.kind === 'succession');
+        lbls.push('<text class="rel-edge-lbl' + (soft ? ' is-soft' : '') + '" data-from="' +
+          esc(e.from) + '" data-to="' + esc(e.to) + '" x="' + lx.toFixed(1) + '" y="' +
+          (ly - (lines.length - 1) * 5.5).toFixed(1) + '">' +
+          lines.map(function (ln, j) {
+            return '<tspan x="' + lx.toFixed(1) + '" dy="' + (j ? 11 : 0) + '">' + t(ln) + '</tspan>';
+          }).join('') + '</text>');
       }
     });
     s.push('</g><g class="rel-edge-labels">' + lbls.join('') + '</g>');
 
     /* العقد */
     s.push('<g class="rel-nodes">');
+    var innerW = NODE_W - 16, innerH = NODE_H - 10;
     nodes.forEach(function (n) {
       var c = TRACK_COLOR[n.track] || '#c8a24b';
       var accent = n.era ? eraColor(n.era) : c;
       var x = n.x - NODE_W / 2, y = n.y - NODE_H / 2;
-      var fs = 15.5;
-      if (textW(n.label, fs) > NODE_W - 22) fs = Math.max(11, fs * (NODE_W - 22) / textW(n.label, fs));
-      var sfs = 11.5;
-      if (textW(n.sub, sfs) > NODE_W - 18) sfs = Math.max(9, sfs * (NODE_W - 18) / textW(n.sub, sfs));
+
+      var sub = n.sub ? fitBlock(n.sub, innerW, 24, 10.5, 7.5) : null;
+      if (sub && sub.lines.length > 2) sub.lines = sub.lines.slice(0, 2);
+      var subH = sub ? sub.lines.length * sub.lh : 0;
+      var lab = fitBlock(n.label, innerW, Math.max(14, innerH - subH - 2), 15.5, 8);
+
+      var total = lab.lines.length * lab.lh + subH;
+      var base = n.y - total / 2 + lab.size * 0.86;
+      var txt = lab.lines.map(function (ln, i) {
+        return '<text class="rn-label" x="' + n.x + '" y="' + (base + i * lab.lh).toFixed(1) +
+          '" style="font-size:' + lab.size.toFixed(1) + 'px">' + t(ln) + '</text>';
+      }).join('');
+      if (sub) {
+        var sbase = base + (lab.lines.length - 1) * lab.lh + lab.size * 0.35 + sub.lh;
+        txt += sub.lines.map(function (ln, i) {
+          return '<text class="rn-sub" x="' + n.x + '" y="' + (sbase + i * sub.lh).toFixed(1) +
+            '" style="font-size:' + sub.size.toFixed(1) + 'px">' + t(ln) + '</text>';
+        }).join('');
+      }
+
       s.push('<g class="rel-node" data-id="' + esc(n.id) + '" style="--c:' + esc(c) +
         '" tabindex="0" role="button" aria-label="' + t(n.label + (n.sub ? '، ' + n.sub : '')) + '">' +
         '<title>' + t(n.label + (n.sub ? ' — ' + n.sub : '')) + '</title>' +
         '<rect class="rn-box" x="' + x + '" y="' + y + '" width="' + NODE_W + '" height="' + NODE_H +
-        '" rx="12"/>' +
-        '<rect class="rn-accent" x="' + (x + NODE_W - 7) + '" y="' + (y + 8) + '" width="4.5" height="' +
-        (NODE_H - 16) + '" rx="2.2" fill="' + esc(accent) + '"/>' +
-        '<text class="rn-label" x="' + n.x + '" y="' + (n.y - (n.sub ? 2 : -5)) +
-        '" style="font-size:' + fs.toFixed(1) + 'px">' + t(n.label) + '</text>' +
-        (n.sub ? '<text class="rn-sub" x="' + n.x + '" y="' + (n.y + 16) + '" style="font-size:' +
-          sfs.toFixed(1) + 'px">' + t(n.sub) + '</text>' : '') +
+        '" rx="10"/>' +
+        '<rect class="rn-accent" x="' + (x + NODE_W - 6.5) + '" y="' + (y + 6) + '" width="4" height="' +
+        (NODE_H - 12) + '" rx="2" fill="' + esc(accent) + '"/>' + txt +
         '</g>');
     });
     s.push('</g></svg>');
