@@ -621,8 +621,10 @@ main > section[id], .sec, #hero { scroll-margin-top: calc(var(--nav-h) + 16px); 
   stroke-linecap: round; }
 .mp-label.realm.modern { fill: #2c3f45; letter-spacing: .08em; }
 
-/* في هذه الحالة تخفت طبقةُ المدن العامّة كي تتصدّر علاماتُ الآثار */
-.map-stage.is-monuments .map-cities { opacity: .28; }
+/* في هذه الحالة تخفت طبقةُ المدن العامّة كي تتصدّر علاماتُ الآثار،
+   وتُخفى المدنُ التي لها علامةُ أثرٍ منعًا لتكرار الاسم */
+.map-stage.is-monuments .map-cities { opacity: .3; }
+.map-stage.is-monuments .mp-city.is-mon-city { display: none; }
 .map-cities { transition: opacity .45s ease; }
 
 .mon-layer { pointer-events: none; }
@@ -649,8 +651,16 @@ main > section[id], .sec, #hero { scroll-margin-top: calc(var(--nav-h) + 16px); 
 
 /* بطاقةُ الأثر — على نسق بطاقة الحدث، داخل عمود الخريطة */
 .map-card-host:empty { display: none; }
-.mon-card { padding: 1.1rem 1.2rem 1rem; }
+.mon-card {
+  padding: 1.1rem 1.2rem 1rem;
+  max-height: min(60vh, 620px); overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--gold) transparent;
+}
+.mon-card::-webkit-scrollbar { width: 7px; }
+.mon-card::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 999px; }
 .mon-card .ec-title { font-size: clamp(1.08rem, 2.1vw, 1.32rem); }
+.mon-card .ec-meta { font-size: .82rem; gap: .35rem .55rem; }
+.mon-card .ec-era { border-radius: var(--r-sm); padding: .12rem .55rem; line-height: 1.5; }
 .mon-card .ec-body { font-size: .97rem; line-height: 1.9; }
 .mon-card .ec-ic.mon-ic svg { width: 22px; height: 22px; }
 .mon-items { list-style: none; margin: .85rem 0 0; padding: 0; display: grid; gap: .5rem; }

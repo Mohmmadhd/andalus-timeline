@@ -489,12 +489,12 @@
   }
   function mapEraColor(e) { return (e && e.color) || eraColor(e && e.era); }
 
-  /* نجمةٌ ثمانيّةٌ لعلامات الآثار (نصف القطر r) */
+  /* نجمةٌ ثمانيّةٌ (على هيئة رُبع الحزب) لعلامات الآثار — نصفُ القطر r */
   function star8Path(r) {
-    var d = '', k = r * 0.4142;  /* نصف قطرٍ داخليّ يعطي نجمةً ثمانيّةً متوازنة */
+    var d = '', inner = r * 0.58;
     for (var i = 0; i < 16; i++) {
       var a = (Math.PI / 8) * i - Math.PI / 2;
-      var rad = (i % 2 === 0) ? r : r * 0.55 + k * 0.35;
+      var rad = (i % 2 === 0) ? r : inner;
       d += (i ? 'L' : 'M') + (Math.cos(a) * rad).toFixed(2) + ',' + (Math.sin(a) * rad).toFixed(2);
     }
     return d + 'Z';
@@ -602,15 +602,18 @@
     });
     s.push('</g>');
 
-    /* المدن — طبقةٌ دائمة */
+    /* المدن — طبقةٌ دائمة (تُخفى مدنُ الآثار في الحالة التاسعة منعًا للتكرار) */
+    var monCities = {};
+    MONUMENTS.forEach(function (m) { if (m.city) monCities[m.city] = 1; });
     s.push('<g class="map-cities">');
     (M.cities || []).forEach(function (c) {
       var dy = (c.dy || 0) + 4.5;
       var w = textW(c.n, 12.5);
       var lx = c.s === 'r' ? c.x + 9 + w / 2 : c.x - 9 - w / 2;
-      s.push('<g><circle class="mp-city-dot" cx="' + c.x + '" cy="' + c.y + '" r="4.4"/>' +
-        '<title>' + t(c.n) + '</title></g>');
-      s.push(svgText(lx, c.y + dy, 'mp-city-label', c.n));
+      s.push('<g class="mp-city' + (monCities[c.n] ? ' is-mon-city' : '') + '">' +
+        '<circle class="mp-city-dot" cx="' + c.x + '" cy="' + c.y + '" r="4.4"/>' +
+        '<title>' + t(c.n) + '</title>' +
+        svgText(lx, c.y + dy, 'mp-city-label', c.n) + '</g>');
     });
     s.push('</g>');
 

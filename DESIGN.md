@@ -75,3 +75,29 @@ andalus-timeline/
 2. Visual audit via headless-Chromium screenshots (desktop + mobile, multiple states).
 3. Interaction audit: era selection syncs timeline+map, RTL layout holds at all
    viewports, event cards open/close.
+
+## Amendment 2 — Andalusi architecture art direction (user request)
+
+1. **Alhambra panorama in the hero** (pure SVG, no external images): full-width layered
+   silhouette at the hero's base — Alcazaba towers and Torre de Comares (tall square
+   tower), crenellated palace walls with small horseshoe-arch windows glowing warm gold,
+   Generalife hill and cypress spikes; behind them a faint snow-capped Sierra Nevada
+   ridge; in front a still reflecting-pool strip (Court of Myrtles allusion) mirroring
+   the towers. Subtle warm window glow (#c8a24b, low opacity). Decorative only
+   (aria-hidden), gentle parallax allowed, disabled under prefers-reduced-motion.
+2. **«لا غالب إلا الله» — the Nasrid motto as a motif**: an ornamental frieze band above
+   the hero title repeating the motto separated by 8-point stars (low-opacity gold,
+   like the Alhambra stucco inscription bands); a single prominent cartouche near the
+   subtitle labelled «شعار بني نصر المنقوش في جنبات الحمراء»; the motto again in the
+   footer. Fully readable Arabic text (not an image), styled calligraphically.
+3. **Maghrebi-Andalusi display type for the title**: extend the Google Fonts link with
+   'Alkalami' and 'Harmattan' (the closest freely-hosted Maghrebi/Ajami-flavoured
+   faces). The site title + section headers use font-family: 'Alkalami','Harmattan',
+   'Amiri', serif — gold gradient fill (background-clip:text with solid-color
+   fallback), slightly larger scale. Body text stays Amiri/Noto Naskh.
+4. **Deeper Nasrid architectural language**: hero content framed by a subtle multifoil
+   (poly-lobed) arch outline; section headers topped by poly-lobed arch curves instead
+   of plain rules; sebka (rhombus lattice, Giralda-style) SVG pattern as a very-low
+   opacity overlay on alternating sections; muqarnas-step corner details on cards;
+   zellige-like thin multicolor top border on the legend/info chips.
+All decoration must not hurt readability, performance, or keyboard accessibility.
