@@ -366,6 +366,13 @@
     if (isFinite(lo)) RL_MIN = clamp(Math.floor(lo / 50) * 50, 600, 1400);
     if (isFinite(hi)) RL_MAX = clamp(Math.ceil(hi / 50) * 50, RL_MIN + 200, 1700);
 
+    /* عمود الأسماء يتّسع لأطول اسمٍ في البيانات (بحدٍّ أعلى معقول) */
+    var need = 0;
+    groups.forEach(function (g) {
+      (g.rows || []).forEach(function (r) { need = Math.max(need, textW(r.name || '', 13.3)); });
+    });
+    RL_LABEL = clamp(Math.ceil(need) + 26, 200, 268);
+
     var span = RL_MAX - RL_MIN;
     var plotW = span * RL_PPY + RL_PAD * 2;
     function left(year) { return RL_PAD + (RL_MAX - clamp(year, RL_MIN, RL_MAX)) * RL_PPY; }

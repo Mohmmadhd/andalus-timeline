@@ -194,3 +194,46 @@ Language: everything Arabic, `<html lang="ar" dir="rtl">`, Arabic-Indic numerals
 Fonts: Google Fonts link (Amiri 400/700 + Noto Naskh Arabic) with `font-display: swap`,
 robust serif fallbacks; site must remain fully usable offline (no other external resources).
 No frameworks, no build step. `prefers-reduced-motion` respected.
+
+## 5. AMENDMENT — «الآثار الباقية» monuments mode (user request)
+
+New feature: an extra, ninth map state showing al-Andalus's surviving monuments on the
+MODERN map, each with a brief (نبذة) grounded in the book — primarily Era IV's
+«الفصل الرابع العصر الأخير والآثار الباقية» (ج٥ ص٤٩٣ /2965، ص٤٩٦ /2968، ص٥١٨ /2990).
+
+### Data (Agent DATA — js/data.js)
+Add `ANDALUS.monuments`: array of monument-site entries:
+```js
+{ id, name, city, x, y,          // MAPDATA coords (below)
+  era,                            // era id for color chip
+  dynasty,                        // e.g. «بنو نصر»
+  desc,                           // نبذة 2–3 جمل بروح الكتاب
+  items,                          // optional [{name, desc}] for multi-monument cities
+  cite }                          // {p, ch, label} exact page
+```
+Sites (one marker per city; multi-monument cities use `items`):
+1. غرناطة (457,606) — قصر الحمراء وجنة العريف — granada/بنو نصر — cite {p:2968، ج٥ ص٤٩٦}؛
+   items: الحمراء (قصر السباع cite 2769 ج٥ ص٢٩٦ يجوز ذكره في النبذة)، جنة العريف.
+2. قرطبة (374,544) — الجامع الكبير (اليوم الكاتدرائية) — emirate/الأمويون — cite {p:200، ج١ ص٢٠٢}؛
+   النبذة تذكر بدأه الداخل وتوسعات الأوسط والمستنصر والمنصور.
+3. مدينة الزهراء (368,536) — caliphate/الخلافة (الناصر ٣٢٥هـ/936م) — cite {p:427، ج١ ص٤٣٥}.
+4. إشبيلية (286,588) — آثار إشبيلية الموحدية — almohads — cite {p:2990، ج٥ ص٥١٨}؛
+   items: الخيرالدا (صومعة الجامع الموحدي)، برج الذهب، قصر إشبيلية (المورق/الكازار).
+5. سرقسطة (651,209) — قصر الجعفرية — taifas/بنو هود (المقتدر) — cite {p:979، ج٢ ص٢٧٩}.
+6. طليطلة (427,368) — مساجد طليطلة الباقية (باب المردوم) — caliphate — cite {p:2990، ج٥ ص٥١٨}.
+7. مالقة (399,647) — القصبة وجبل فارو — granada — cite {p:2990، ج٥ ص٥١٨}.
+8. المرية (538,636) — قصبة المرية — caliphate (عهد الناصر) — cite {p:2990، ج٥ ص٥١٨}.
+Descriptions must stay general/faithful; no invented architectural details beyond the
+book's well-known coverage.
+
+### UI (Agent UI — map section)
+- Add a ninth `.map-era-btn` labeled «الآثار الباقية» (data-map-era="monuments") after ١٤٩٢.
+- Monuments state: modern-map look — whole peninsula in a single neutral modern tone
+  (both realms muted), labels «إسبانيا» و«البرتغال», no medieval frontiers; monument
+  markers (distinct 8-point-star icon, era-colored ring) at the coords above.
+- Clicking a marker opens a monument card (same pattern as event cards): name, city,
+  dynasty + era chip, نبذة, list of `items` if present, citation chip exact page →
+  https://shamela.ws/book/1009/{p}. One card at a time; keyboard accessible.
+- The map info panel in this state shows: «ما بقي من الأندلس شاهدًا — بحسب فصل
+  "العصر الأخير والآثار الباقية"» + cite ج٥ ص٤٩٣ (/2965).
+- Timeline/era sync must NOT auto-leave monuments mode; user leaves it by picking a year state.
