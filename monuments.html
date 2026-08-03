@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>آثار الأندلس الباقية — خريطة تفاعلية</title>
+<meta name="description" content="خريطة تفاعلية واقعية تضم ٥٧ أثرًا إسلاميًا باقيًا في إسبانيا، مع وصف كل أثر وحالته وإحداثياته ومصدره.">
+<meta name="theme-color" content="#263a32">
+<link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="assets/vendor/leaflet-markercluster/MarkerCluster.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/monuments.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23263a32'/%3E%3Cg fill='none' stroke='%23b8893f' stroke-width='2'%3E%3Crect x='8' y='8' width='24' height='24'/%3E%3Cpath d='M20 4 36 20 20 36 4 20Z'/%3E%3C/g%3E%3C/svg%3E">
+<script defer src="assets/vendor/leaflet/leaflet.js"></script>
+<script defer src="assets/vendor/leaflet-markercluster/leaflet.markercluster.js"></script>
+<script defer src="js/monuments-data.js"></script>
+<script defer src="js/monuments.js"></script>
+</head>
+<body class="monuments-page">
+
+<header class="top-nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="5" y="5" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M12 2.6 21.4 12 12 21.4 2.6 12Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      </svg>
+      <span class="brand-text">دولة الإسلام في الأندلس</span>
+    </a>
+    <!-- نفسُ شريط index.html، إلا أنّ المراسي تُحال إلى الصفحة الأولى -->
+    <nav aria-label="التنقّل الرئيسي">
+      <ul class="nav-list">
+        <li class="nav-timeline-item"><a href="index.html#timeline">الخطّ الزمنيّ</a></li>
+        <li class="nav-rulers-item"><a href="index.html#rulers">الحُكّام</a></li>
+        <li class="nav-map-item"><a href="index.html#map">الخريطة</a></li>
+        <li class="nav-relations-item"><a href="index.html#relations">العلاقات</a></li>
+        <li class="nav-monuments-item"><a href="monuments.html" class="is-current" aria-current="page">الآثار</a></li>
+        <li class="nav-sources-item"><a href="index.html#sources">المصادر</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="mon-intro" aria-labelledby="monuments-title">
+    <div class="wrap mon-intro-grid">
+      <div>
+        <p class="mon-kicker">دليل جغرافي موثّق</p>
+        <h1 id="monuments-title">آثار الأندلس الباقية</h1>
+        <p class="mon-lead">معالم قائمة، ومبانٍ مختلطة، ومواقع أثرية موزعة على إسبانيا اليوم، بإحداثيات مدققة ومصادر مرجعية لكل موضع.</p>
+      </div>
+      <dl class="mon-summary" aria-label="ملخص الدليل">
+        <div><dt id="summaryTotal">٥٧</dt><dd>أثرًا</dd></div>
+        <div><dt>٦</dt><dd>أقاليم</dd></div>
+        <div><dt>٣</dt><dd>حالات حفظ</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="mon-explorer" aria-labelledby="explorer-title">
+    <h2 id="explorer-title" class="sr-only">مستكشف آثار الأندلس</h2>
+    <div class="wrap">
+      <div class="mon-toolbar">
+        <label class="mon-search">
+          <span>بحث</span>
+          <input id="monSearch" type="search" autocomplete="off" placeholder="اسم الأثر أو المدينة" aria-controls="monList">
+        </label>
+
+        <div class="mon-status-filter" role="group" aria-label="تصفية حسب حالة الأثر">
+          <span class="filter-label">الحالة</span>
+          <button type="button" data-status="all" aria-pressed="true">الكل</button>
+          <button type="button" data-status="standing" aria-pressed="false"><i class="status-dot is-standing"></i>قائم</button>
+          <button type="button" data-status="mixed" aria-pressed="false"><i class="status-dot is-mixed"></i>مختلط</button>
+          <button type="button" data-status="archaeological" aria-pressed="false"><i class="status-dot is-archaeological"></i>أثري</button>
+        </div>
+
+        <label class="mon-region-filter">
+          <span>المنطقة</span>
+          <select id="monRegion" aria-controls="monList">
+            <option value="all">كل المناطق</option>
+          </select>
+        </label>
+
+        <button type="button" class="fit-map-btn" id="fitMap">عرض كل المواقع</button>
+      </div>
+
+      <div class="mon-results-bar" aria-live="polite">
+        <strong id="resultCount">٥٧ أثرًا</strong>
+        <span id="activeFilter">كل المواقع</span>
+      </div>
+
+      <div class="mon-workspace">
+        <aside class="mon-directory" aria-label="دليل الآثار">
+          <article class="mon-detail" id="monDetail" aria-live="polite" hidden></article>
+          <div class="mon-list" id="monList" role="list"></div>
+          <p class="mon-empty" id="monEmpty" hidden>لا توجد مواقع تطابق هذا البحث.</p>
+        </aside>
+
+        <div class="real-map-panel">
+          <div id="realMap" role="region" aria-label="خريطة حقيقية لمواقع آثار الأندلس في إسبانيا"></div>
+          <div class="real-map-key" aria-label="مفتاح الخريطة">
+            <span><i class="status-dot is-standing"></i>قائم</span>
+            <span><i class="status-dot is-mixed"></i>مختلط</span>
+            <span><i class="status-dot is-archaeological"></i>أثري</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mon-method" aria-labelledby="method-title">
+    <div class="wrap mon-method-grid">
+      <div>
+        <p class="mon-kicker">منهج التحقق</p>
+        <h2 id="method-title">الموقع قبل الحكاية</h2>
+      </div>
+      <p>طوبقت أسماء المواقع وإحداثياتها مع معالم OpenStreetMap. نُقلت النقاط البعيدة إلى مركز الأثر أو موضعه المرسوم، وأُبقيت نقطة المدخل حين كانت أدق للمجمعات الكبيرة.</p>
+      <p>الوصف والمصدر المرجعي ظاهران داخل بطاقة كل أثر. تختلف مواعيد الزيارة وإتاحة المواقع الأثرية، لذلك تُراجع الجهة الرسمية قبل الزيارة.</p>
+    </div>
+  </section>
+</main>
+
+<noscript><p class="noscript-note">تحتاج الخريطة التفاعلية إلى تفعيل JavaScript.</p></noscript>
+
+<footer class="site-foot monuments-foot">
+  <div class="wrap">
+    <p class="foot-title">آثار الأندلس الباقية</p>
+    <p>الخريطة والبيانات الجغرافية © مساهمو OpenStreetMap، مع إحالات مستقلة إلى المصادر المرجعية.</p>
+    <p><a href="index.html#map">العودة إلى الخريطة التاريخية</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

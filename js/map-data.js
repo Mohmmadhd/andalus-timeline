@@ -169,22 +169,20 @@
   /* ---------- ألوان الطبقات ---------------------------------------------- */
 
   var FILL = {
-    goth:      '#cfc6ae',
-    muslim:    '#b0532e',
-    christian: '#9aa8b4',
-    castile:   '#a3b3c0',
-    leon:      '#8fa5ad',
-    aragon:    '#c0ac8c',
-    portugal:  '#9db59f',
-    navarre:   '#bfa2ae',
-    /* حالة «الآثار الباقية»: لونٌ حديثٌ محايدٌ يعمّ الجزيرة كلَّها بلا حدودٍ وسيطة */
-    modern:    '#c7c0b0'
+    goth:      '#d4c7b2',
+    muslim:    '#aa5439',
+    christian: '#84979a',
+    castile:   '#b8a68d',
+    leon:      '#83989a',
+    aragon:    '#c0a36c',
+    portugal:  '#91a88f',
+    navarre:   '#b79598'
   };
 
-  /* تدرّجات مِلوَنة لدول الطوائف (من عائلة لون عصر الطوائف #4f7db0) */
+  /* فسيفساء الطوائف من ألوان الزليج والخشب والحدائق في الحمراء. */
   var TAIFA_TINTS = [
-    '#4f7db0', '#6d97bd', '#3f6c9c', '#7ea6c2', '#5b86ad',
-    '#8fb2cd', '#476f9e', '#79a0bd', '#5f8fb8', '#93b7d1', '#68899f'
+    '#4d7087', '#68899a', '#3d6748', '#b8893f', '#795039',
+    '#2f6f69', '#7d4a5b', '#8b6a46', '#527b73', '#963f42', '#6c7e86'
   ];
 
   /* ---------- ٧١١ — بداية الفتح ------------------------------------------ */
@@ -294,12 +292,6 @@
     P(545, 62), P(573, 60), P(620, 88), P(641, 126), P(592, 152), P(544, 118)
   ];
 
-  /* ---------- خطّ الحدود الحديث (إسبانيا/البرتغال) — لحالة الآثار الباقية --- */
-  var MODERN_BORDER = line([
-    P(91, 156), P(158, 184), P(232, 252), P(216, 350),
-    P(230, 440), P(212, 520), P(219, 599)
-  ], 0.6);
-
   /* ---------- الملصقات المشتركة ------------------------------------------ */
 
   function L(x, y, text, cls) { return { x: x, y: y, t: text, c: cls || 'realm' }; }
@@ -349,7 +341,7 @@
       layers: [
         { d: PENINSULA, fill: FILL.goth, cls: 'lyr-base' },
         { d: poly(F1000.north, 0.85), fill: FILL.christian, cls: 'lyr-christian', name: 'الممالك النصرانية' },
-        { d: poly(F1000.south, 0.85), fill: '#c8a24b', cls: 'lyr-muslim', name: 'الخلافة الأموية' }
+        { d: poly(F1000.south, 0.85), fill: '#b8893f', cls: 'lyr-muslim', name: 'الخلافة الأموية' }
       ],
       labels: [
         L(398, 468, 'خلافة قرطبة', 'realm lg'),
@@ -368,7 +360,7 @@
       layers: [
         { d: PENINSULA, fill: FILL.goth, cls: 'lyr-base' },
         { d: poly(F1000.north, 0.85), fill: FILL.christian, cls: 'lyr-christian', name: 'الممالك النصرانية' },
-        { d: poly(F1000.south, 0.85), fill: '#6a8fae', cls: 'lyr-muslim', name: 'دول الطوائف' }
+        { d: poly(F1000.south, 0.85), fill: '#4d7087', cls: 'lyr-muslim', name: 'دول الطوائف' }
       ].concat(TAIFAS.map(function (t, i) {
         return { d: poly(t.pts, 0.72), fill: TAIFA_TINTS[i % TAIFA_TINTS.length], cls: 'lyr-taifa', name: t.n };
       })),
@@ -387,7 +379,7 @@
       layers: [
         { d: PENINSULA, fill: FILL.goth, cls: 'lyr-base' },
         { d: poly(F1150.north, 0.85), fill: FILL.christian, cls: 'lyr-christian', name: 'الممالك النصرانية' },
-        { d: poly(F1150.south, 0.85), fill: '#2d6a4f', cls: 'lyr-muslim', name: 'دولة المرابطين والموحّدين' }
+        { d: poly(F1150.south, 0.85), fill: '#3d6748', cls: 'lyr-muslim', name: 'دولة المرابطين والموحّدين' }
       ],
       labels: [
         L(330, 505, 'الأندلس الموحّدة', 'realm lg'),
@@ -405,7 +397,7 @@
       layers: [
         { d: PENINSULA, fill: FILL.goth, cls: 'lyr-base' },
         { d: poly(F1212.north, 0.85), fill: FILL.christian, cls: 'lyr-christian', name: 'الممالك النصرانية' },
-        { d: poly(F1212.south, 0.85), fill: '#7f5539', cls: 'lyr-muslim', name: 'دولة الموحّدين' }
+        { d: poly(F1212.south, 0.85), fill: '#795039', cls: 'lyr-muslim', name: 'دولة الموحّدين' }
       ],
       labels: [
         L(250, 532, 'الأندلس الموحّدية', 'realm lg'),
@@ -422,7 +414,7 @@
         { d: poly(PORTUGAL_1300, 0.85), fill: FILL.portugal, cls: 'lyr-christian', name: 'البرتغال' },
         { d: poly(ARAGON_1300, 0.85), fill: FILL.aragon, cls: 'lyr-christian', name: 'تاج أراجون' },
         { d: poly(NAVARRE_1300, 0.7), fill: FILL.navarre, cls: 'lyr-christian', name: 'نافار' },
-        { d: poly(GRANADA_PTS, 0.72), fill: '#a4243b', cls: 'lyr-muslim', name: 'مملكة غرناطة' }
+        { d: poly(GRANADA_PTS, 0.72), fill: '#963f42', cls: 'lyr-muslim', name: 'مملكة غرناطة' }
       ],
       labels: [
         L(142, 340, 'البرتغال'), L(352, 300, 'قشتالة', 'realm lg'),
@@ -444,39 +436,8 @@
         L(462, 702, 'سقوط غرناطة ٨٩٧هـ/١٤٩٢م', 'realm sm')
       ],
       battles: []
-    },
-    /* الحالة التاسعة: الخريطة الحديثة وما بقي من آثار الأندلس شاهدًا */
-    {
-      id: 'monuments', label: 'الآثار الباقية', short: 'اليوم',
-      year: 'ما بقي شاهدًا', modern: true, color: '#c8a24b',
-      cite: { p: 2965, ch: 'الفصل الرابع العصر الأخير والآثار الباقية', label: 'ج٥ ص٤٩٣' },
-      note: 'ما بقي من الأندلس شاهدًا — بحسب فصل «العصر الأخير والآثار الباقية». ' +
-            'اضغط أيَّ نجمةٍ ثمانيّةٍ على الخريطة لتقرأ نبذةً عن الأثر ومدينته ودولته.',
-      layers: [
-        { d: PENINSULA, fill: FILL.modern, cls: 'lyr-modern', name: 'شبه الجزيرة الأيبيريّة اليوم' },
-        { d: MODERN_BORDER, fill: 'none', cls: 'lyr-modborder' }
-      ],
-      labels: [
-        L(150, 336, 'البرتغال', 'realm modern'),
-        L(516, 296, 'إسبانيا', 'realm lg modern')
-      ],
-      battles: []
     }
   ];
-
-  /* ---------- تلميحاتُ رسمِ علاماتِ الآثار --------------------------------
-     مفتاحُها إحداثيّاتُ الموقع كما في العقد (§5): «x,y».
-     ox/oy: إزاحةٌ بصريّةٌ للعلامة (مع خيطٍ رفيعٍ إلى الموضع الحقيقيّ) لفكّ التزاحم،
-     above: يُرفَع الملصق فوق العلامة بدل أسفلها. */
-  var MONUMENT_HINTS = {
-    '368,536': { ox: -30, oy: -30, above: true },  /* مدينة الزهراء بجوار قرطبة */
-    '374,544': { above: false },
-    '286,588': { above: false },
-    '651,209': { above: true },
-    '427,368': { above: true },
-    '399,647': { above: true },   /* مالقة والمرية على الساحل: يُرفع الملصق إلى اليابسة */
-    '538,636': { above: true }
-  };
 
   /* ---------- التصدير ----------------------------------------------------- */
 
@@ -497,7 +458,6 @@
     balearics: BALEARICS,
     cities: CITIES,
     eras: ERAS,
-    monumentHints: MONUMENT_HINTS,
     /* أدوات مُصدَّرة كي يستعملها app.js عند الحاجة */
     util: { smooth: smooth, poly: poly, line: line, seg: seg }
   };
